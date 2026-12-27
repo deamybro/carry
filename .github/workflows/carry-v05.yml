@@ -1,0 +1,91 @@
+name: CARRY v0.5 live browser integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/carry-v05.yml'
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import reviewed v0.5 update
+        run: |
+          if [ -f src/market-wallet.mjs ]; then exit 0; fi
+          unzip -o CARRY-v05-update.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/main.js src/market-wallet.mjs src/market-ui.mjs src/packets.mjs vite.config.js public/carry-market-demo.wasm tests/market-wallet.test.mjs tests/market-browser.mjs docs/STATUS-v05.md
+          git commit -m 'Integrate Stellar testnet market into CARRY web wallet'
+          git push origin HEAD:main
+  browser:
+    needs: import
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Local and real testnet browser regression
+        env:
+          CARRY_TESTNET_RUN: '1'
+        run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4174 > /tmp/carry.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          sleep 2
+          node tests/browser.mjs
+          node tests/market-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: carry-v05-browser-evidence
+          path: market-browser-evidence.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-v05-web
+          path: dist/
+          if-no-files-found: error
+  android:
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: npm ci
+      - name: Build and verify APK
+        run: |
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          export ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          bash scripts/build-shell-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-v05-debug-apk
+          path: android-shell/out/CARRY-debug.apk
+          if-no-files-found: error
