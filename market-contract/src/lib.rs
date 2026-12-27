@@ -29,7 +29,7 @@ pub struct Claim {pub trail:Vec<Step>,pub device:u32,pub terminal:bool}
 #[derive(Clone)]
 pub struct Note {
  pub market:u32,pub value:i128,pub initial:Tag,pub spend_by:u64,pub claim_by:u64,
- pub eligible:Vec<u32>,pub first:Option<Claim>,pub others:Vec<Claim>,pub stuck:Vec<Claim>,
+ pub eligible:Vec<u32>,pub first:Vec<Claim>,pub others:Vec<Claim>,pub stuck:Vec<Claim>,
  // 0=open, 1=principal paid, 2=closed, 3=unresolved principal held.
  pub status:u32
 }
@@ -78,12 +78,12 @@ fn divergence(a:&Claim,b:&Claim)->Option<u32>{
 }
 fn flag(e:&Env,m:u32,d:u32){let mut x=device(e,m,d);x.flagged=true;put_device(e,m,d,&x)}
 fn record_terminal(e:&Env,id:&BytesN<32>,n:&mut Note,c:Claim){
- if let Some(first)=n.first.clone(){
+ if let Some(first)=n.first.get(0){
   assert!(!equal(&first.trail,&c.trail));let bad=divergence(&first,&c).unwrap();flag(e,n.market,bad);
   for o in n.others.iter(){if let Some(d)=divergence(&o,&c){flag(e,n.market,d)}}
   if c.device!=bad&&c.device!=first.device&&!n.others.iter().any(|o|o.device==c.device){assert!(n.others.len()<MAX_DEVICES);n.others.push_back(c)}
  }else{
-  let to=device(e,n.market,c.device).pay_to;n.first=Some(c);n.status=1;put_note(e,id,n);move_asset(e,&e.current_contract_address(),&to,n.value);return
+  let to=device(e,n.market,c.device).pay_to;n.first.push_back(c);n.status=1;put_note(e,id,n);move_asset(e,&e.current_contract_address(),&to,n.value);return
  }
  put_note(e,id,n)
 }
@@ -114,7 +114,7 @@ impl DemoMarket{
   let ik=K::Initial(initial.key.clone());assert!(!e.storage().persistent().has(&ik));
   let mut eligible=Vec::new(&e);
   for d in mk.devices.iter(){let mut x=device(&e,m,d);if !x.flagged&&x.bond-x.reserved>=value{x.reserved+=value;put_device(&e,m,d,&x);eligible.push_back(d)}}
-  let now=e.ledger().timestamp();let n=Note{market:m,value,initial,spend_by:now+SPEND,claim_by:now+SPEND+DISPUTE,eligible,first:None,others:Vec::new(&e),stuck:Vec::new(&e),status:0};
+  let now=e.ledger().timestamp();let n=Note{market:m,value,initial,spend_by:now+SPEND,claim_by:now+SPEND+DISPUTE,eligible,first:Vec::new(&e),others:Vec::new(&e),stuck:Vec::new(&e),status:0};
   check_tag(&e,&n,&n.initial);move_asset(&e,&payer,&e.current_contract_address(),value);e.storage().persistent().set(&ik,&true);touch(&e,&ik);put_note(&e,&id,&n);
  }
  pub fn transfer_words(e:Env,id:BytesN<32>,hops:Vec<Hop>,next:Tag,challenge:BytesN<32>)->Bytes{
@@ -160,7 +160,7 @@ impl DemoMarket{
  // distributed across distinct proven victim devices, never the innocent payer's bond for a later fork.
  pub fn close(e:Env,id:BytesN<32>){
   let mut n=read_note(&e,&id);assert!(n.status<=1&&e.ledger().timestamp()>n.claim_by);
-  let first=n.first.clone();let me=e.current_contract_address();let mut payouts:Vec<(Address,i128)>=Vec::new(&e);
+  let first=n.first.get(0);let me=e.current_contract_address();let mut payouts:Vec<(Address,i128)>=Vec::new(&e);
   if let Some(ref f)=first{
    for d in n.eligible.iter(){let mut x=device(&e,n.market,d);let mut victims=Vec::<u32>::new(&e);
     for c in n.others.iter(){if divergence(f,&c)==Some(d){victims.push_back(c.device)}}
