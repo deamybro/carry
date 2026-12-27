@@ -65,7 +65,7 @@ export async function finishHost(s,save,server=newServer()){
 function validateAdmission(e,a,device,address){
  const who=credAddress(e);if(who!==null&&who!==a.head)throw Error('Unexpected invite signer');
  const f=e.rootInvocation.function;if(f.type!=='sorobanAuthorizedFunctionTypeContractFn'||e.rootInvocation.subInvocations.length)throw Error('Unexpected admission authorization tree');
- const call=f.contractFn;if(Address.fromScAddress(call.contractAddress).toString()!==a.contract||call.functionName!=='admit'||!eq(call.args.map(x=>scValToNative(x)),[MARKET,device,address]))throw Error('Invite authorization differs from admission');
+ const call=f.contractFn;if(Address.fromScAddress(call.contractAddress).toString()!==a.contract||String(call.functionName)!=='admit'||!eq(call.args.map(x=>scValToNative(x)),[MARKET,device,address]))throw Error('Invite authorization differs from admission');
 }
 export async function approveJoin(s,request,save,server=newServer()){
  const a=anchorOf(s);if(!s.checkerSecret||!s.bonded||request.type!=='market-join'||!isAccount(request.address)||request.address===s.address||!Array.isArray(request.keys)||request.keys.length!==3||new Set(request.keys).size!==3)throw Error('Invalid join request');
