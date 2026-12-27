@@ -1,0 +1,101 @@
+name: CARRY build and verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unpack-source:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the checked source archive as ordinary files
+        run: |
+          if [ -f package.json ]; then exit 0; fi
+          unzip -q CARRY-v0.4-source.zip -d "$RUNNER_TEMP/carry-source"
+          rsync -a --exclude='.github/' --exclude='android/app/src/main/assets/public/' "$RUNNER_TEMP/carry-source/CARRY/" ./
+          chmod +x scripts/*.sh android/gradlew
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git add -f testnet-evidence.json
+          git commit -m 'Import reviewed CARRY v0.4 source'
+          git push origin HEAD:main
+  soroban:
+    needs: unpack-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install Rust stable and Stellar WASM target
+        run: |
+          rustup update stable
+          rustup default stable
+          rustup target add wasm32v1-none
+      - name: Verify market host tests
+        working-directory: market-contract
+        run: cargo test --locked -- --nocapture
+      - name: Compile market contract
+        working-directory: market-contract
+        run: cargo build --locked --release --target wasm32v1-none
+      - name: Build checksum
+        working-directory: market-contract/target/wasm32v1-none/release
+        run: sha256sum carry_market_demo.wasm > carry_market_demo.wasm.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-market-demo-wasm
+          path: market-contract/target/wasm32v1-none/release/carry_market_demo.wasm*
+          if-no-files-found: error
+  web:
+    needs: unpack-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-web
+          path: dist/
+          if-no-files-found: error
+  android:
+    needs: unpack-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: npm ci
+      - name: Build and verify debug APK
+        run: |
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          export ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          bash scripts/build-shell-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-v04-debug-apk
+          path: android-shell/out/CARRY-debug.apk
+          if-no-files-found: error
