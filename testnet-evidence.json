@@ -1,0 +1,25 @@
+{
+  "network": "testnet",
+  "contract": "CB6STOTVLB2TEXXPNXT3RHAJNPGFZPKSGZTEJ35LRBQEPPGEVKZHBMZI",
+  "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "scope": "852020a29081a8fa495154dbf7a76013f2390c8384cd6d030972df99efc1904d",
+  "receipts": [
+    {
+      "step": "Upload Wasm",
+      "hash": "8908317ab9a6ae179672a32cbf596a2d7eb95b6b2bad47beb6e29f0cb2c84465"
+    },
+    {
+      "step": "Deploy reserve",
+      "hash": "b818d11fa5eefe88831efb04ef8c063d86f6def3cb077abfaf324b26c87c1d90"
+    },
+    {
+      "step": "Lock test asset / issue",
+      "hash": "567f1249f5fa31b067d96bbb0032097bb74503d06c5b545e052e2c7b0872065e"
+    },
+    {
+      "step": "Redeem two-hop note",
+      "hash": "c2653a158e0b14bca9ca7d994cde7842d9fd558af7f363b86c6474d75a4ee68d"
+    }
+  ],
+  "replayRejected": true
+}

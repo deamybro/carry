@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {makeKey,issue,transfer,inspect,random} from '../src/protocol.mjs';
+import {newReceivingRequest} from '../src/receipts.mjs';
+import {recordPending,recordSigned,receiveNote,acceptReceipt,transferRows} from '../src/wallet-state.mjs';
+import {encodePacket,decodePacket} from '../src/packets.mjs';
+test('interrupted handoff survives reload, resumes original packet, receipt is cryptographic and never spends ownership key',async()=>{
+ const issuer=await makeKey(),scope=random(32),policy={scope,issuer:issuer.publicKey};
+ const aKey=await makeKey(),bKey=await makeKey(),a={policy,keys:{[aKey.publicKey]:aKey},notes:[],spent:[],requests:{},journal:{}},b={policy,keys:{[bKey.publicKey]:bKey},notes:[],spent:[],requests:{},journal:{},ackKeys:{}};
+ const n=await issue({scope,owner:aKey.publicKey,amount:500,expiry:Math.floor(Date.now()/1000)+3600},issuer);a.notes.push(n);
+ const {request,ack}=await newReceivingRequest(scope,bKey.publicKey);b.requests[bKey.publicKey]=request;b.ackKeys[bKey.publicKey]=ack;
+ const entry=recordPending(a,n,request);const out=await transfer(n,aKey,request,policy);recordSigned(a,entry,out);
+ const reload=structuredClone(a);assert.equal(transferRows(reload)[0].item.delivery,'unconfirmed');assert.equal(b.notes.length,0);
+ const packet=decodePacket(encodePacket(transferRows(reload)[0].item.packet));await receiveNote(b,packet.note);
+ assert.equal(b.notes[0].amount,500);assert.equal(reload.spent.length,1);assert.equal(Object.keys(b.receipts).length,1);
+ const receipt=decodePacket(encodePacket(Object.values(b.receipts)[0]));
+ await assert.rejects(acceptReceipt(reload,{...receipt,nonce:random(32)}),/Invalid receipt/);
+ await acceptReceipt(reload,receipt);await acceptReceipt(reload,receipt);assert.equal(transferRows(reload)[0].item.delivery,'confirmed');
+ await assert.rejects(receiveNote(b,out),/already received/);
+ const c=await makeKey();const onward=await transfer(out,bKey,{scope,key:c.publicKey,challenge:random(32)},policy);assert.equal((await inspect(onward,policy)).owner,c.publicKey);
+});

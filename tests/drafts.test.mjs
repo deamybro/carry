@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {reviewDraft,assertDraft,DRAFT_TTL_MS,needsRecovery} from '../src/drafts.mjs';
+import {recordPending,recordSigned} from '../src/wallet-state.mjs';
+const n={id:'n',amount:500},r={key:'k',scope:'s',challenge:'c'},p='p',now=100000;
+test('45 minute unsigned review expires without locking a note',()=>{const state={spent:[],journal:{}};const d=reviewDraft(n,r,p,now);assertDraft(d,n,r,p,now+DRAFT_TTL_MS-1);assert.throws(()=>assertDraft(d,n,r,p,now+DRAFT_TTL_MS),/expired/);assert.deepEqual(state.spent,[]);assert.throws(()=>assertDraft(d,n,{...r,key:'new'},p,now),/changed/);assert.throws(()=>assertDraft(d,n,r,p,now-1),/expired/);assert.throws(()=>assertDraft(null,n,r,p,now),/cancelled/);});
+test('45 minute elapsed signed or interrupted payment needs recovery; never unlocks',()=>{const state={spent:[],journal:{}};const item=recordPending(state,n,r);item.createdAt=now;assert.equal(needsRecovery(item,now+DRAFT_TTL_MS),true);recordSigned(state,item,n);assert.equal(needsRecovery(item,now+DRAFT_TTL_MS),true);assert.deepEqual(state.spent,['n']);assert.throws(()=>recordPending(state,n,r),/locked/);item.delivery='confirmed';assert.equal(needsRecovery(item,now+DRAFT_TTL_MS),false);assert.deepEqual(state.spent,['n']);});

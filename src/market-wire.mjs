@@ -1,0 +1,12 @@
+// Separate simulated-market domain. No compatibility with local v1 demo notes.
+import {concat,unhex,hash,sign,verify,random} from './protocol.mjs';
+const t=s=>new TextEncoder().encode(s);
+const u32=n=>{if(!Number.isInteger(n)||n<0||n>0xffffffff)throw Error('Invalid u32');const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n);return b;};
+const u64=n=>{if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid u64');const b=new Uint8Array(8);new DataView(b.buffer).setBigUint64(0,BigInt(n));return b;};
+export function tagWords(scope,market,device,key,until){return concat(t('CARRY/demo-tag/v1'),unhex(scope,32),u32(market),u32(device),unhex(key,65),u64(until));}
+export async function marketGenesis(scope,id,market,key){return hash(concat(t('CARRY/demo-market-genesis/v1'),unhex(scope,32),unhex(id,32),u32(market),unhex(key,65)));}
+function header(scope,id,parent,hop,action){return concat(t('CARRY/demo-market/v1'),unhex(scope,32),unhex(id,32),unhex(parent,32),u32(hop),Uint8Array.of(action));}
+export function marketTransferWords(scope,id,parent,hop,next,challenge){return concat(header(scope,id,parent,hop,1),unhex(next.key,65),u32(next.device),unhex(challenge,32));}
+export function terminalWords(scope,id,parent,hop,address,cancel=false){if(!/^[GC][A-Z2-7]{55}$/.test(address))throw Error('Invalid payout address');return concat(header(scope,id,parent,hop,cancel?3:2),t(address));}
+export async function nextMarketHop(n,key,next,challenge=random(32)){if(key.publicKey!==n.owner.key||n.hops.length>=5||[n.initial.key,...n.hops.map(h=>h.next.key)].includes(next.key))throw Error('Invalid ownership key or hop');const msg=marketTransferWords(n.scope,n.id,n.parent,n.hops.length+1,next,challenge);const sig=await sign(key.nativeAlias?key:key.privateKey,msg);return {...n,parent:await hash(msg),owner:next,hops:[...n.hops,{next,challenge,sig}]};}
+export async function checkMarketPath(n){let parent=await marketGenesis(n.scope,n.id,n.market,n.initial.key),owner=n.initial;const seen=new Set([owner.key]);if(n.hops.length>5)throw Error('Too many hops');for(let i=0;i<n.hops.length;i++){let h=n.hops[i];if(seen.has(h.next.key))throw Error('Repeated ownership key');const words=marketTransferWords(n.scope,n.id,parent,i+1,h.next,h.challenge);if(!await verify(owner.key,words,h.sig))throw Error('Invalid market signature');parent=await hash(words);owner=h.next;seen.add(owner.key)}return {parent,owner};}

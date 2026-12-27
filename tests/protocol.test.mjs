@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {makeKey,issue,inspect,transfer,fork,random,redemption} from '../src/protocol.mjs';
+test('three owners, signatures, tampering, replay/fork distinction, scoped redemption',async()=>{
+const issuer=await makeKey(),a=await makeKey(),b=await makeKey(),c=await makeKey(),evil=await makeKey(); const scope=random(32),policy={scope,issuer:issuer.publicKey}; const n=await issue({scope,owner:a.publicKey,amount:500,expiry:Math.floor(Date.now()/1000)+3600},issuer);
+const req=k=>({scope,key:k.publicKey,challenge:random(32)});const ab=await transfer(n,a,req(b),policy);const bc=await transfer(ab,b,req(c),policy);
+assert.equal((await inspect(bc,policy)).owner,c.publicKey);await assert.rejects(inspect({...bc,amount:501},policy));await assert.rejects(inspect({...bc,scope:random(32)},policy));await assert.rejects(transfer(ab,a,req(c),policy));assert.equal(await fork(ab,ab,policy),null);assert.equal(await fork(ab,bc,policy),null);const ae=await transfer(n,a,req(evil),policy);assert.equal((await fork(ab,ae,policy)).hop,1);const dest='G'+'A'.repeat(55);await assert.rejects(redemption(bc,a,dest,policy));assert.equal((await redemption(bc,c,dest,policy)).signature.length,128);await assert.rejects(inspect(n,{...policy,now:n.expiry}));
+});

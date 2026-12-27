@@ -1,0 +1,14 @@
+node_modules/
+dist/
+contracts/target/
+android/.gradle/
+android/app/build/
+android/local.properties
+*.jks
+.env
+testnet-evidence.json
+market-contract/target/
+android-shell/out/
+.env.*
+!.env.example
+market-testnet-evidence.json
