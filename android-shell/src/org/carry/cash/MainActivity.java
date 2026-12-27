@@ -7,13 +7,14 @@ public class MainActivity extends Activity {
  w.setWebViewClient(new WebViewClient(){
   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !trusted(r.getUrl());}
   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
-   Uri u=r.getUrl();if(!trusted(u))return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
+   Uri u=r.getUrl();if(!r.isForMainFrame() && stellarRpc(u))return null;if(!trusted(u))return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
    String p=u.getPath();if(p==null||p.equals("/"))p="/index.html";if(p.contains(".."))return null;
-   try{String mime=p.endsWith(".js")?"application/javascript":p.endsWith(".css")?"text/css":p.endsWith(".svg")?"image/svg+xml":p.endsWith(".webmanifest")?"application/manifest+json":"text/html";return new WebResourceResponse(mime,"UTF-8",getAssets().open("public"+p));}catch(IOException e){return new WebResourceResponse("text/plain","UTF-8",404,"Not found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
+   try{String mime=p.endsWith(".js")?"application/javascript":p.endsWith(".css")?"text/css":p.endsWith(".svg")?"image/svg+xml":p.endsWith(".webmanifest")?"application/manifest+json":p.endsWith(".wasm")?"application/wasm":"text/html";return new WebResourceResponse(mime,"UTF-8",getAssets().open("public"+p));}catch(IOException e){return new WebResourceResponse("text/plain","UTF-8",404,"Not found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
   }});
  w.setWebChromeClient(new WebChromeClient(){@Override public void onPermissionRequest(PermissionRequest r){runOnUiThread(new Runnable(){public void run(){if(!trusted(r.getOrigin())){r.deny();return;}if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else{pending=r;requestPermissions(new String[]{Manifest.permission.CAMERA},7);}}});}});
  w.loadUrl("https://carry.local/");
  }
+ private boolean stellarRpc(Uri u){return "https".equals(u.getScheme())&&u.getPort()==-1&&("soroban-testnet.stellar.org".equals(u.getHost())||"friendbot.stellar.org".equals(u.getHost()));}
  private boolean trusted(Uri u){return "https".equals(u.getScheme())&&"carry.local".equals(u.getHost())&&u.getPort()==-1;}
  @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7&&pending!=null){if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)pending.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else pending.deny();pending=null;}}
  static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format("%02x",x&255));return s.toString();}
