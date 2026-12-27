@@ -2,6 +2,16 @@
 
 CARRY is a prototype for transferring signed digital payment notes from phone to phone while the internet is unavailable. It is intended for market traders, travelers and communities with unreliable connectivity. **Testnet and simulated value only; do not use real funds.**
 
+## v0.5: integrated Stellar testnet market (experimental)
+
+The new **Stellar testnet** tab creates disposable testnet wallets, deploys the verified Soroban WASM, jointly enrolls market members, locks 0.1 test XLM notes, and supports offline forwarding plus online redemption or recipient-authorized return. The separate local lab still uses simulated dollars. No existing wallet or secrets are required. [Live integration workflow](https://github.com/deamybro/carry/actions/workflows/carry-v05.yml); [current status](docs/STATUS-v05.md). Inspect CI before assuming every integration test passed.
+
+1. Open the tab on A and B (optionally C). Create a testnet wallet on each while online. A creates a market; B creates a join request, A approves it, B accepts the returned invitation and funds collateral. Repeat for C if available. Friendbot supplies free testnet XLM.
+2. A locks 0.1 test XLM after members are admitted and bonded. Disconnect. B creates a receive request, A reviews and signs, then B verifies and receives. Repeat B → C offline. A signed note stays locked; unsigned reviews expire after 45 minutes.
+3. Reconnect the current holder and redeem on Stellar, or authorize return to the previous holder. Verify the transaction link. Never infer non-delivery from silence.
+
+The organizer certifies tags and signs backing receipts after reading confirmed contract state; offline recipients trust this organizer, not a Stellar light-client proof. Software keys can fork, collateral compensation is bounded, and v0.5 physical Android testing and independent hardware attestation are still required. Eight devices, five hops, three certified receiving tags per member, 24-hour spend window and seven-day dispute window. Testnet only.
+
 ## Try it
 
 - [Live web demo](https://carry-offline-money-v02.mebostellamaris.chatgpt.site) (open while online once, then disconnect).
@@ -16,7 +26,7 @@ Node 22+; tested with Node 24. Clone this repository, then:
 npm ci && npm run build && npx vite preview --host 0.0.0.0 --port 4174
 ```
 
-Run `npm test` for the 12 JavaScript tests. `node tests/browser.mjs` runs the offline Chromium regression (requires Chromium). On a phone, use the hosted HTTPS demo for service worker/camera support.
+Run `npm test` for the 14 JavaScript tests. `node tests/browser.mjs` runs the offline Chromium regression (requires Chromium). On a phone, use the hosted HTTPS demo for service worker/camera support.
 
 ### Offline demo
 
@@ -29,7 +39,7 @@ Run `npm test` for the 12 JavaScript tests. `node tests/browser.mjs` runs the of
 
 The older reserve contract and evidence live in `contracts/` and `testnet-evidence.json`. The new `market-contract/` uses Soroban native P-256 verification, domain-separated ownership chains, immutable payout accounts, joint admission authorization, SAC token collateral, replay protection and a bounded evidence/dispute window. Current ownership can authorize redemption or cancellation to the verified previous holder; the former owner's signature cannot recover principal. A stuck report has a delayed resolution window; absent or conflicting evidence may leave principal escrowed rather than create money.
 
-The newer market testnet proof uses **disposable software keys, simulated device certificates and testnet XLM**. It is not the same as the local browser note format; live funding, certificate issuance and settlement are not connected to the interface yet.
+The newer market testnet proof uses **disposable software keys, simulated device certificates and testnet XLM**. It is not the same as the local browser note format; the v0.5 market interface integrates these functions with an organizer-trusted testnet receipt model; the older local lab remains independent.
 
 ### Verified 27 December 2026
 
