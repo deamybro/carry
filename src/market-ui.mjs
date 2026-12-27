@@ -5,7 +5,7 @@ export function renderMarket(panel,{getState,save,run,packet,input,installScan,g
  const s=getState(),live=s?.anchor,host=!!s?.checkerSecret,rows=Object.entries(s?.notes||{}),available=rows.filter(([,r])=>r.status==='available');
  panel.innerHTML='<h2>Stellar testnet market</h2><p>Actual testnet XLM backed notes. Software keys and an organizer-trusted backing receipt. Not real money, not independently hardware-attested.</p>';
  const make=(html)=>panel.insertAdjacentHTML('beforeend',html);
- const btn=(id,fn)=>{const el=$('#'+id);if(el)el.onclick=run(async()=>{el.disabled=true;try{await fn(getState());}finally{if(el.isConnected)el.disabled=false}})};
+ const btn=(id,fn)=>{const el=$('#'+id);if(el)el.onclick=async()=>{el.disabled=true;status('Working…');try{await run(async()=>fn(getState()))()}finally{if(el.isConnected)el.disabled=false}}};
  const update=msg=>{refresh();status(msg)};
  if(!s){make('<div class="notice"><b>Separate test wallet</b><span>Creates a disposable testnet account on this device. No personal wallet, seed phrase or real assets are required.</span></div><button class="primary" id="marketInit">Create testnet wallet</button>');btn('marketInit',async()=>{getState(newMarketWallet());await save();update('Testnet wallet created. Choose organizer or member.')});return}
  make('<div class="notice"><b>Testnet address</b><span>'+s.address+'</span><small>'+ (live?'Market '+live.contract+' · device '+s.device:'Not enrolled')+'</small></div>');
