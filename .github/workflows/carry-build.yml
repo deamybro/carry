@@ -19,9 +19,15 @@ jobs:
       - name: Verify market host tests
         working-directory: market-contract
         run: cargo test --locked -- --nocapture
+      - name: Install pinned Stellar CLI
+        run: |
+          curl -fL --retry 3 https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/stellar-cli.tar.gz"
+          tar -xzf "$RUNNER_TEMP/stellar-cli.tar.gz" -C "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/stellar" /usr/local/bin/stellar
+          stellar --version
       - name: Compile market contract
         working-directory: market-contract
-        run: cargo build --locked --release --target wasm32v1-none
+        run: stellar contract build --locked
       - name: Build checksum
         working-directory: market-contract/target/wasm32v1-none/release
         run: sha256sum carry_market_demo.wasm > carry_market_demo.wasm.sha256
