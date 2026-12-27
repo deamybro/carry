@@ -1,64 +1,79 @@
-# CARRY
-One PWA + Capacitor Android project for transferable offline notes. Development checkpoint, NOT a production wallet.
+# CARRY — cash that can move without internet
 
-## Run
-Node 22+ (tested with Node 24).
+CARRY is a prototype for transferring signed digital payment notes from phone to phone while the internet is unavailable. It is intended for market traders, travelers and communities with unreliable connectivity. **Testnet and simulated value only; do not use real funds.**
+
+## Try it
+
+- [Live web demo](https://carry-offline-money-v02.mebostellamaris.chatgpt.site) (open while online once, then disconnect).
+- [Verified GitHub Actions build #5](https://github.com/deamybro/carry/actions/runs/52164793836): web, debug APK, WASM and testnet receipt JSON artifacts.
+- Android: download the debug APK artifact and extract the APK. A different debug signing certificate prevents upgrading an older installation in place. Preserve old demo data before uninstalling. Android hardware enforcement is not independently verified.
+
+## How to run
+
+Node 22+; tested with Node 24. Clone this repository, then:
+
 ```sh
-npm ci
-npm test
-npm run build
-npx vite preview --host 127.0.0.1 --port 4174
+npm ci && npm run build && npx vite preview --host 0.0.0.0 --port 4174
 ```
-For browser testing, in a second shell run `node tests/browser.mjs` (requires Chromium, bundled Linux test browser may not run everywhere). Deploy `dist/` to an HTTPS static host. Open online once and wait for service worker activation before disconnecting. Camera requires permission. Native APK bundles the web build.
 
-## Real local demo
-1. Open three separate browser profiles/devices. Wallet A exports its lab trust anchor. B and C join that exact lab before issuing any notes. Manually verify the anchor; this is demo-only trust.
-2. A issues a $5 demo note. B creates a receiving request and A signs a transfer to it. B verifies the signed note.
-3. C creates a receiving request. B resends the received note to C while offline. No network is needed for signature validation. QR, copied packet or file can carry the packet. V2 splits long QR packets into numbered parts; legacy JSON input remains supported.
-4. Attack lab creates genuine conflicting ECDSA signatures, detects a fork, and rejects amount tampering.
+Run `npm test` for the 12 JavaScript tests. `node tests/browser.mjs` runs the offline Chromium regression (requires Chromium). On a phone, use the hosted HTTPS demo for service worker/camera support.
 
-Amounts in the browser lab are cents of fictitious demo value. No deposits, reserves or blockchain settlement occur in the UI. Do not use real funds.
+### Offline demo
 
-## APK
-Install Android Studio and the SDK matching android/variables.gradle, JDK supported by the generated Capacitor Gradle project, and accept Android SDK licenses. Set ANDROID_HOME/ANDROID_SDK_ROOT. 
+1. Open separate browser profiles or devices. Wallet A exports the lab trust anchor. B and C join the same lab before issuing notes. Manually verify the anchor; this is local demo trust, not real asset issuance.
+2. A issues a $5 simulated note; B creates a receive request. A reviews and signs a transfer, then B verifies it. QR, copied packet or file carries the signed evidence.
+3. B can forward the note to C, even while all devices are offline. No internet is needed for note signature validation. The attack lab generates real conflicting software signatures and detects forks.
+4. An unsigned review can be discarded or expires after 45 minutes. Starting a different review abandons the unsigned draft. A signed note cannot safely be automatically refunded: retry the original saved packet or obtain a recipient-authorized return. Absence of an acknowledgment is not proof of non-delivery.
+
+## Stellar: independently runnable on-chain protocol
+
+The older reserve contract and evidence live in `contracts/` and `testnet-evidence.json`. The new `market-contract/` uses Soroban native P-256 verification, domain-separated ownership chains, immutable payout accounts, joint admission authorization, SAC token collateral, replay protection and a bounded evidence/dispute window. Current ownership can authorize redemption or cancellation to the verified previous holder; the former owner's signature cannot recover principal. A stuck report has a delayed resolution window; absent or conflicting evidence may leave principal escrowed rather than create money.
+
+The newer market testnet proof uses **disposable software keys, simulated device certificates and testnet XLM**. It is not the same as the local browser note format; live funding, certificate issuance and settlement are not connected to the interface yet.
+
+### Verified 27 December 2026
+
+- GitHub Actions: all 3 jobs passed; 12 JavaScript tests, 6 Rust host tests, WASM compilation, debug APK compilation/signature verification. Local offline browser regression and two-way physical browser transfer also exercised.
+- Contract: `CCCKAXQNGB63GCEFN2NASDMITARGORNFDQDNSUV66FZ45AKAK6FVE5GK`
+- Deployment transaction: `4b613ba15a193a3d8fce0a56b7b3dd3fdb1df87f1f20abb1360bd1ba3245f548`
+- Current recipient redemption: `0fbf1e48e8aad71f3066b66b689fb402b4a7ae3463651ecc2faa6f5f252c12af`
+- Recipient-authorized cancellation: `9607b3cad163a80c5837f7dbcea1975868ecbc044b4a344847ec7e370b890606`
+- 11 successful transaction receipts plus 3 rejected simulations (claim replay, prior owner cancellation, cancellation replay) in the [market evidence artifact](https://github.com/deamybro/carry/actions/runs/52164793836/artifacts/17997552648). Delayed disputes and collateral slashing were host-tested, not time-traveled on live testnet.
+
+### Reproduce the market deployment
+
+Use Rust stable, Stellar CLI 30.0.1 and testnet access. No existing wallet or secret required; the test generates disposable testnet accounts and uses Friendbot.
+
 ```sh
-npm ci
-npm run android
-cd android
-./gradlew assembleDebug
-```
-APK output: android/app/build/outputs/apk/debug/app-debug.apk. On Windows run gradlew.bat instead. Device tab runs a native Android 12+ single-use-key diagnostic. Native note keys are generated with Android Keystore and single-use requests; attestation certificates are collected, NOT independently verified. Do not label any note hardware-secured. The diagnostic and native path require physical-device testing. Bluetooth transport, certificate verification and background gossip are not implemented. QR/copy/file transfer are the shared transport.
-
-## Stellar testnet
-Reserve draft locks a single SAC asset on issuance, stores immutable note data in persistent storage, checks P-256 ownership signatures using the native Soroban host and marks a note consumed before releasing tokens. It uses a network/contract-derived domain. Redemption binds the final destination. Use SDK version in Cargo.toml and compatible Stellar CLI.
-```sh
-cd contracts
-stellar contract build
+cd market-contract
+cargo test --locked
+stellar contract build --locked
 cd ..
-# funded disposable TESTNET account only:
-export TESTNET_SECRET=...
-node scripts/testnet.mjs
+npm ci
+CARRY_TESTNET_RUN=1 node scripts/market-testnet.mjs
 ```
-Script attempts upload, deploy, lock, two-hop redemption, replay rejection and records only successful transaction receipts. Defaults to native testnet XLM SAC; can specify TESTNET_ASSET. This script is separate from the local browser lab. Do not use mainnet credentials. The testnet certificate issuance service and web live funding/redeeming UI are not yet integrated.
 
-## Security / remaining work
-- No pure browser prevention of double-spending. A software key can fork. Detection requires conflicting evidence; no on-chain dispute payout yet.
-- Signed ownership certificate requires a trusted issuer to check actual on-chain backing before issuance. The browser's lab issuer is not that service. Build and independently verify a production issuer and certified key inventory.
-- Transfer and redemption use the same domain-separated current owner key; local journal locks before signing. Crash after signing but before persistence can strand value. Native journal recovery is limited to a durably saved signature; otherwise a stuck claim is still PLANNED.
-- Real hardware support requires independent attestation (hardware-enforced usage count, trusted boot, cert chain, revocation), anti-replay and device tests. A feature flag is insufficient. Mixed software/hardware paths never gain retroactively verified status.
-- Offline expiry uses local clocks, which are untrusted; enforce network deadlines at redemption when implementing safe recovery. No expiry reclaim implemented.
-- Persistent ledger entries can archive. Plan restoration and TTL budgeting; never delete redeemed markers while claims can exist. No collateral, dispute window, slashing, or issuer-clawback protection.
-- Browser storage is not a trusted security boundary. Do not load meaningful funds; no audit.
-- Native APK builds and physical devices are separate verification gates. See evidence notes.
+The script writes `market-testnet-evidence.json`. Do not use mainnet. See [market contract notes](market-contract/README.md) and [workflow](.github/workflows/carry-build.yml).
 
-## Current checkpoint
-See EVIDENCE.md and testnet-evidence.json for the actual results. The Soroban build and testnet proof succeeded. The previous alternative API 35 WebView APK was compiled and debug-signed; its build script is in scripts/build-shell-apk.sh. The Capacitor project is retained as the normal longer-term build path. Neither Android hardware behavior nor a production issuer was tested.
+### Android build
 
-## 0.2 checkpoint (27 December 2026)
-Read [status](docs/STATUS.md), [decisions](docs/DECISIONS.md), [protocol format](docs/FORMAT.md), [market plan](docs/MARKET_PLAN.md) and [evidence](docs/EVIDENCE.md). This is a new source checkpoint, **not a new APK or deployment**. All UI balances are simulated. The three-phone demo is local and is not connected to the existing reserve. For a real Android update use the shell route from scripts/build-shell-apk.sh; the Capacitor plugin is legacy and does not have the upgraded diagnostic. The new shell requires compilation with Android API 35 and a compatible JDK, and must be retested physically. The original signed APK remains a separate previous checkpoint. Use the same private debug signing key if upgrading in place; never include it in public source.
+Use JDK 17, Android platform 35 and build-tools 35.0.0; then run:
 
-## v0.3 recovery update
-See [v0.3 status](docs/STATUS-v03.md) and the separate [Soroban demo market draft](market-contract/README.md). A signed transfer remains locked, with exact packet available from Transfers; receiver acknowledgment is bound to an independent receipt key. The market contract uses a separate test-only domain and is not compiled, deployed or integrated yet.
+```sh
+npm ci
+export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+export ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+bash scripts/build-shell-apk.sh
+```
 
-## v0.4 — Safe 45-minute review expiry
-See [status](docs/STATUS-v04.md) and [demo market](market-contract/README.md). GitHub Actions build workflow is in `.github/workflows/carry-build.yml`. The market smoke test is opt-in and unexecuted. Signed transfers do not auto-refund; the cooperative on-chain cancellation requires a current recipient signature.
+Output: `android-shell/out/CARRY-debug.apk`. The lightweight WebView shell is the tested build route; the older Capacitor project is retained as source. The native Android diagnostic requests one-time use and collects certificates, but independent hardware attestation is unfinished.
+
+## Limitations and remaining work
+
+- The browser uses reusable software keys. Offline double spending cannot be prevented universally; the attack lab detects a fork when evidence meets. The market contract bounds compensation through pledged collateral; it is not a universal insurance guarantee. No Bluetooth gossip yet.
+- Real independent hardware attestation, device revocation, trusted certificate issuance and physical testing of the new APK remain incomplete. A software-key test must not be advertised as hardware-secured.
+- UI is currently a local demo and **not connected to testnet balances or the new market's settlement**. The new contract's workflow is reproducible separately.
+- Interrupted signed packets may require recovery; never silently reissue principal. No production key-loss guarantee. Production TTL restoration and settlement operations still need review.
+- Unaudited research prototype; do not deposit valuable assets.
+
+Earlier status and architecture records: [v0.4](docs/STATUS-v04.md), [v0.3](docs/STATUS-v03.md), [market plan](docs/MARKET_PLAN.md), [wire format](docs/FORMAT.md). These are historical checkpoints and may predate the successful testnet run above.
