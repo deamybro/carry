@@ -16,7 +16,7 @@ const address=s=>{check(/^G[A-Z2-7]{55}$/.test(s),'Invalid test account');return
 const circle=n=>{check(Number.isInteger(n)&&n>=0&&n<=0xffffffff,'Invalid circle ID');return n};
 const who=e=>{const a=e.credentials;if(a.type==='sorobanCredentialsSourceAccount')return null;const v=a.type==='sorobanCredentialsAddress'?a.address:a.type==='sorobanCredentialsAddressV2'?a.addressV2:null;check(v,'Unknown auth credentials');return Address.fromScAddress(v.address).toString()};
 export class FullCoverClient{
- constructor(s,save,{server=new rpc.Server('https://soroban-testnet.stellar.org'),fetcher=fetch}={}){this.s=s;this.save=save;this.server=server;this.fetcher=fetcher}
+ constructor(s,save,{server=new rpc.Server('https://soroban-testnet.stellar.org'),fetcher=globalThis.fetch.bind(globalThis)}={}){this.s=s;this.save=save;this.server=server;this.fetcher=fetcher}
  async account(){
   const s=this.s;if(!s.secret){const k=Keypair.random();s.secret=k.secret();s.address=k.publicKey();await this.save()}
   try{await this.server.getAccount(s.address);return s.address}catch{}
