@@ -1,5 +1,5 @@
 //! SIMULATED device certificates only. Separate contract and domain from the production gate.
-//! Draft; requires Rust/Soroban compilation, host tests, resource estimates and review before deployment.
+//! v0.6 experimental treasury grants; simulated device certificates, testnet only.
 #![no_std]
 use soroban_sdk::{contract,contractimpl,contracttype,token,Address,Bytes,BytesN,Env,Vec};
 
@@ -33,9 +33,16 @@ pub struct Note {
  // 0=open, 1=principal paid, 2=closed, 3=unresolved principal held.
  pub status:u32
 }
+/// Immutable, prepaid delegated issuance mandate: operator never gets treasury token authority.
 #[contracttype]
 #[derive(Clone)]
-enum K {Asset,Checker,Scope,M(u32),D(u32,u32),N(BytesN<32>),Initial(BytesN<65>)}
+pub struct Grant {
+ pub operator:Address,pub start:u32,pub allowed:Vec<u32>,pub remaining:i128,
+ pub cap:i128,pub issue_by:u64,pub max_hops:u32,pub revoked:bool
+}
+#[contracttype]
+#[derive(Clone)]
+enum K {Asset,Checker,Scope,M(u32),D(u32,u32),N(BytesN<32>),Initial(BytesN<65>),G(u32,u32),Limit(BytesN<32>),Fork(BytesN<32>,u32)}
 #[contract]
 pub struct DemoMarket;
 
@@ -50,6 +57,9 @@ fn put_device(e:&Env,m:u32,d:u32,x:&Device){let k=K::D(m,d);e.storage().persiste
 fn touch(e:&Env,k:&K){let max=e.storage().max_ttl();e.storage().persistent().extend_ttl(k,max/2,max);e.storage().instance().extend_ttl(max/2,max);}
 fn read_note(e:&Env,id:&BytesN<32>)->Note{let k=K::N(id.clone());let n=e.storage().persistent().get(&k).unwrap();touch(e,&k);n}
 fn put_note(e:&Env,id:&BytesN<32>,n:&Note){let k=K::N(id.clone());e.storage().persistent().set(&k,n);touch(e,&k)}
+fn get_grant(e:&Env,m:u32,g:u32)->Grant{let k=K::G(m,g);let x=e.storage().persistent().get(&k).unwrap();touch(e,&k);x}
+fn put_grant(e:&Env,m:u32,g:u32,x:&Grant){let k=K::G(m,g);e.storage().persistent().set(&k,x);touch(e,&k)}
+fn hop_limit(e:&Env,id:&BytesN<32>)->u32{let k=K::Limit(id.clone());let x=e.storage().persistent().get(&k).unwrap();touch(e,&k);x}
 fn cert_words(e:&Env,m:u32,d:u32,key:&BytesN<65>,until:u64)->Bytes{
  let mut b=Bytes::from_slice(e,b"CARRY/demo-tag/v1");append(e,&mut b,&scope(e));num(&mut b,m);num(&mut b,d);append(e,&mut b,key);b.extend_from_array(&until.to_be_bytes());b
 }
@@ -63,7 +73,7 @@ fn words(e:&Env,id:&BytesN<32>,parent:&BytesN<32>,hop:u32,action:u8)->Bytes{
  let mut b=Bytes::from_slice(e,b"CARRY/demo-market/v1");append(e,&mut b,&scope(e));append(e,&mut b,id);append(e,&mut b,parent);num(&mut b,hop);b.push_back(action);b
 }
 fn verify_path(e:&Env,id:&BytesN<32>,n:&Note,hops:&Vec<Hop>)->(Tag,BytesN<32>,Vec<Step>){
- assert!(hops.len()<=MAX_HOPS);check_tag(e,n,&n.initial);
+ assert!(hops.len()<=hop_limit(e,id));check_tag(e,n,&n.initial);
  let mut t=n.initial.clone();let mut p=genesis(e,id,n);let mut trail=Vec::new(e);let mut seen=Vec::new(e);seen.push_back(t.key.clone());let mut seq=0;
  for h in hops.iter(){seq+=1;check_tag(e,n,&h.next);assert!(!seen.contains(&h.next.key));seen.push_back(h.next.key.clone());
   let mut b=words(e,id,&p,seq,1);append(e,&mut b,&h.next.key);num(&mut b,h.next.device);append(e,&mut b,&h.challenge);
@@ -87,6 +97,25 @@ fn record_terminal(e:&Env,id:&BytesN<32>,n:&mut Note,c:Claim){
  }
  put_note(e,id,n)
 }
+/// Principal is funded by load() or already held by a grant. A failed transaction
+/// rolls back reservations, ID consumption and the grant budget together.
+fn reserve_note(e:&Env,m:u32,id:&BytesN<32>,value:i128,initial:Tag,allowed:&Vec<u32>,max_hops:u32,strict:bool){
+ assert!(value>0);let k=K::N(id.clone());assert!(!e.storage().persistent().has(&k));
+ let ik=K::Initial(initial.key.clone());assert!(!e.storage().persistent().has(&ik));
+ let mut eligible=Vec::new(e);
+ for d in allowed.iter(){
+  let mut x=device(e,m,d);let can=!x.flagged&&x.bond-x.reserved>=value;
+  assert!(!strict||can);
+  if can{x.reserved+=value;put_device(e,m,d,&x);eligible.push_back(d)}
+ }
+ let now=e.ledger().timestamp();
+ let n=Note{market:m,value,initial,spend_by:now+SPEND,claim_by:now+SPEND+DISPUTE,eligible,first:Vec::new(e),others:Vec::new(e),stuck:Vec::new(e),status:0};
+ check_tag(e,&n,&n.initial);
+ e.storage().persistent().set(&ik,&true);touch(e,&ik);
+ // Store even the default limit. Missing policy is never interpreted as an unrestricted grant.
+ let lk=K::Limit(id.clone());e.storage().persistent().set(&lk,&max_hops);touch(e,&lk);
+ put_note(e,id,&n);
+}
 #[contractimpl]
 impl DemoMarket{
  pub fn __constructor(e:Env,coin:Address,checker:BytesN<32>){
@@ -107,18 +136,53 @@ impl DemoMarket{
  }
  pub fn deposit(e:Env,m:u32,d:u32,value:i128){assert!(value>0);let mut x=device(&e,m,d);x.pay_to.require_auth();move_asset(&e,&x.pay_to,&e.current_contract_address(),value);x.bond+=value;put_device(&e,m,d,&x)}
  pub fn withdraw(e:Env,m:u32,d:u32,value:i128){assert!(value>0);let mut x=device(&e,m,d);x.pay_to.require_auth();assert!(value<=x.bond-x.reserved);x.bond-=value;put_device(&e,m,d,&x);move_asset(&e,&e.current_contract_address(),&x.pay_to,value)}
- // Every eligible device reserves one note-value from its existing bond, atomically.
- // A device without enough free collateral is excluded from this note's immutable snapshot.
+ // Self-funded legacy issuance. Treasury grants use the same collateral accounting.
  pub fn load(e:Env,m:u32,id:BytesN<32>,value:i128,initial:Tag){
-  assert!(value>0);let mk=market(&e,m);let payer=device(&e,m,initial.device).pay_to;payer.require_auth();let k=K::N(id.clone());assert!(!e.storage().persistent().has(&k));
-  let ik=K::Initial(initial.key.clone());assert!(!e.storage().persistent().has(&ik));
-  let mut eligible=Vec::new(&e);
-  for d in mk.devices.iter(){let mut x=device(&e,m,d);if !x.flagged&&x.bond-x.reserved>=value{x.reserved+=value;put_device(&e,m,d,&x);eligible.push_back(d)}}
-  let now=e.ledger().timestamp();let n=Note{market:m,value,initial,spend_by:now+SPEND,claim_by:now+SPEND+DISPUTE,eligible,first:Vec::new(&e),others:Vec::new(&e),stuck:Vec::new(&e),status:0};
-  check_tag(&e,&n,&n.initial);move_asset(&e,&payer,&e.current_contract_address(),value);e.storage().persistent().set(&ik,&true);touch(&e,&ik);put_note(&e,&id,&n);
+  let mk=market(&e,m);let payer=device(&e,m,initial.device).pay_to;payer.require_auth();
+  reserve_note(&e,m,&id,value,initial,&mk.devices,MAX_HOPS,false);
+  move_asset(&e,&payer,&e.current_contract_address(),value);
+ }
+ /// Head escrows the full budget once. No delegation of arbitrary token transfers.
+ pub fn create_grant(e:Env,m:u32,g:u32,operator:Address,start:u32,allowed:Vec<u32>,
+                     budget:i128,cap:i128,issue_by:u64,max_hops:u32){
+  let mk=market(&e,m);mk.head.require_auth();
+  assert!(!e.storage().persistent().has(&K::G(m,g)));
+  assert!(budget>0&&cap>0&&cap<=budget&&issue_by>e.ledger().timestamp());
+  assert!(max_hops>0&&max_hops<=MAX_HOPS&&allowed.len()>0&&allowed.len()<=MAX_DEVICES&&allowed.contains(&start));
+  let mut seen=Vec::new(&e);
+  for d in allowed.iter(){assert!(mk.devices.contains(&d)&&!seen.contains(&d));if let Some(prev)=seen.last(){assert!(d>prev);}seen.push_back(d);}
+  move_asset(&e,&mk.head,&e.current_contract_address(),budget);
+  put_grant(&e,m,g,&Grant{operator,start,allowed,remaining:budget,cap,issue_by,max_hops,revoked:false});
+ }
+ pub fn get_grant(e:Env,m:u32,g:u32)->Grant{get_grant(&e,m,g)}
+ pub fn get_limit(e:Env,id:BytesN<32>)->u32{read_note(&e,&id);hop_limit(&e,&id)}
+ /// Delegate can only allocate prepaid principal to this start device and immutable policy.
+ pub fn issue_grant(e:Env,m:u32,g:u32,actor:Address,id:BytesN<32>,value:i128,initial:Tag){
+  let mut x=get_grant(&e,m,g);assert!(actor==x.operator);actor.require_auth();
+  assert!(!x.revoked&&e.ledger().timestamp()<=x.issue_by&&value>0&&value<=x.cap&&value<=x.remaining&&initial.device==x.start);
+  // All allowed devices must be fully collateralized; failure rolls back the entire issuance.
+  reserve_note(&e,m,&id,value,initial,&x.allowed,x.max_hops,true);
+  x.remaining-=value;put_grant(&e,m,g,&x);
+ }
+ /// Revocation affects only the unissued budget; existing notes and their reserves survive.
+ pub fn revoke_grant(e:Env,m:u32,g:u32){
+  let mk=market(&e,m);mk.head.require_auth();let mut x=get_grant(&e,m,g);assert!(!x.revoked);
+  let value=x.remaining;x.remaining=0;x.revoked=true;put_grant(&e,m,g,&x);
+  move_asset(&e,&e.current_contract_address(),&mk.head,value);
+ }
+ /// Any evidence courier can prove two different signed outgoing hops from the same prefix.
+ /// This flags a device, does not release principal or create an unproven compensation claim.
+ pub fn report_fork(e:Env,id:BytesN<32>,left:Vec<Hop>,right:Vec<Hop>)->u32{
+  let n=read_note(&e,&id);assert!(n.status<=1&&e.ledger().timestamp()<=n.claim_by);
+  let (a,_,at)=verify_path(&e,&id,&n,&left);let (b,_,bt)=verify_path(&e,&id,&n,&right);
+  let d=divergence(&Claim{trail:at,device:a.device,terminal:false},&Claim{trail:bt,device:b.device,terminal:false}).unwrap();
+  let k=K::Fork(id,d);e.storage().persistent().set(&k,&true);touch(&e,&k);flag(&e,n.market,d);d
+ }
+ pub fn has_fork(e:Env,id:BytesN<32>,d:u32)->bool{
+  let k=K::Fork(id,d);if e.storage().persistent().has(&k){touch(&e,&k);true}else{false}
  }
  pub fn transfer_words(e:Env,id:BytesN<32>,hops:Vec<Hop>,next:Tag,challenge:BytesN<32>)->Bytes{
-  let n=read_note(&e,&id);let (_,p,_)=verify_path(&e,&id,&n,&hops);assert!(hops.len()<MAX_HOPS);check_tag(&e,&n,&next);let mut b=words(&e,&id,&p,hops.len()+1,1);append(&e,&mut b,&next.key);num(&mut b,next.device);append(&e,&mut b,&challenge);b
+  let n=read_note(&e,&id);let (_,p,_)=verify_path(&e,&id,&n,&hops);assert!(hops.len()<hop_limit(&e,&id));check_tag(&e,&n,&next);let mut b=words(&e,&id,&p,hops.len()+1,1);append(&e,&mut b,&next.key);num(&mut b,next.device);append(&e,&mut b,&challenge);b
  }
  pub fn redemption_words(e:Env,id:BytesN<32>,hops:Vec<Hop>)->Bytes{
   let n=read_note(&e,&id);let (t,p,_)=verify_path(&e,&id,&n,&hops);let to=device(&e,n.market,t.device).pay_to;let mut b=words(&e,&id,&p,hops.len()+1,2);b.append(&to.to_string().to_bytes());b
@@ -172,9 +236,9 @@ impl DemoMarket{
    }
    n.status=2;
   }else{
-   // A unique maximal stuck trail can recover; unrelated forks or absent evidence remain escrowed.
+   // Software certificates cannot attest key loss. Even a unique stuck prefix could be stale.
    for d in n.eligible.iter(){let mut x=device(&e,n.market,d);x.reserved-=n.value;assert!(x.reserved>=0);put_device(&e,n.market,d,&x)}
-   if n.stuck.len()==1{let c=n.stuck.get(0).unwrap();payouts.push_back((device(&e,n.market,c.device).pay_to,n.value));n.status=2;}else{n.status=3;}
+   n.status=3;
   }
   put_note(&e,&id,&n);for (to,value) in payouts.iter(){move_asset(&e,&me,&to,value)}
  }
@@ -187,12 +251,12 @@ mod tests {
  use ed25519_dalek::{Signer,SigningKey as Checker};
  use p256::ecdsa::{signature::hazmat::PrehashSigner,Signature,SigningKey};
  use soroban_sdk::{testutils::{Address as _,Ledger},token::StellarAssetClient};
- struct World{e:Env,c:Address,coin:Address,checker:Checker,accounts:std::vec::Vec<Address>}
+ struct World{e:Env,c:Address,coin:Address,checker:Checker,head:Address,accounts:std::vec::Vec<Address>}
  impl World{
   fn new()->Self{let e=Env::default();e.mock_all_auths();
    e.ledger().with_mut(|l|{l.timestamp=1_000_000;l.min_persistent_entry_ttl=200_000;l.max_entry_ttl=400_000;});
    let coin=e.register_stellar_asset_contract_v2(Address::generate(&e)).address();let checker=Checker::from_bytes(&[9;32]);let c=e.register(DemoMarket,(coin.clone(),BytesN::from_array(&e,&checker.verifying_key().to_bytes())));
-   let mut w=Self{e,c,coin,checker,accounts:std::vec::Vec::new()};w.client().market(&1,&Address::generate(&w.e));for d in 0..4{w.add(d)}w
+   let head=Address::generate(&e);StellarAssetClient::new(&e,&coin).mint(&head,&1000);let mut w=Self{e,c,coin,checker,head,accounts:std::vec::Vec::new()};w.client().market(&1,&w.head);for d in 0..4{w.add(d)}w
   }
   fn client(&self)->DemoMarketClient<'_>{DemoMarketClient::new(&self.e,&self.c)}
   fn add(&mut self,d:u32){let a=Address::generate(&self.e);StellarAssetClient::new(&self.e,&self.coin).mint(&a,&1000);self.client().admit(&1,&d,&a);self.client().deposit(&1,&d,&200);self.accounts.push(a)}
@@ -211,9 +275,9 @@ mod tests {
   assert!(w.client().try_close(&id).is_err());let hh=w.hop(&id,&h,&b,tc);h.push_back(hh);w.claim(&id,&h,&c);assert_eq!(w.balance(2),900);assert_eq!(w.balance(1),800);
   w.advance(DISPUTE+1);w.client().close(&id);assert!(w.client().try_close(&id).is_err());assert_eq!(w.client().get_device(&1,&0).reserved,0);
  }
- #[test] fn unique_stuck_recovers_to_last_holder_not_loader(){
+ #[test] fn unique_unattested_stuck_does_not_release_principal(){
   let w=World::new();let id=w.id(2);let (a,ta)=w.tag(0,4);let (_,tb)=w.tag(1,5);w.client().load(&1,&id,&100,&ta);let mut h=Vec::new(&w.e);let hop=w.hop(&id,&h,&a,tb);h.push_back(hop);
-  w.advance(SPEND);w.client().stuck(&id,&h);w.advance(DISPUTE+1);w.client().close(&id);assert_eq!(w.balance(0),700);assert_eq!(w.balance(1),900);assert_eq!(w.client().get_note(&id).status,2)
+  w.advance(SPEND);w.client().stuck(&id,&h);w.advance(DISPUTE+1);w.client().close(&id);assert_eq!(w.balance(0),700);assert_eq!(w.balance(1),800);assert_eq!(w.client().get_note(&id).status,3)
  }
  #[test] fn downstream_double_spend_only_slashes_culprit(){
   let w=World::new();let id=w.id(3);let (a,ta)=w.tag(0,6);let (b,tb)=w.tag(1,7);let (c,tc)=w.tag(2,8);let (d,td)=w.tag(3,10);w.client().load(&1,&id,&100,&ta);
@@ -235,6 +299,52 @@ mod tests {
  #[test] fn no_silent_refund_after_45_minutes(){
   let w=World::new();let id=w.id(6);let (_,ta)=w.tag(0,15);w.client().load(&1,&id,&100,&ta);w.advance(2700);
   assert!(w.client().try_close(&id).is_err());assert_eq!(w.balance(0),700);assert_eq!(w.client().get_note(&id).status,0);
+ }
+
+ #[test] fn delegated_issuance_preserves_reserve_and_rejects_bad_actor_policy_and_budget(){
+  let w=World::new();let op=w.accounts[1].clone();let allowed=Vec::from_array(&w.e,[0u32,1,2]);
+  let expiry=w.e.ledger().timestamp()+SPEND;let c=w.client();
+  c.create_grant(&1,&10,&op,&0,&allowed,&250,&100,&expiry,&2);
+  assert_eq!(token::Client::new(&w.e,&w.coin).balance(&w.head),750);
+  let (a,t)=w.tag(0,20);let id=w.id(20);
+  assert!(c.try_issue_grant(&1,&10,&w.accounts[2],&id,&100,&t).is_err());
+  assert!(c.try_issue_grant(&1,&10,&op,&id,&101,&t).is_err());
+  c.issue_grant(&1,&10,&op,&id,&100,&t);
+  assert_eq!(c.get_grant(&1,&10).remaining,150);assert_eq!(c.get_limit(&id),2);
+  assert_eq!(c.get_note(&id).eligible,allowed);assert_eq!(c.get_device(&1,&3).reserved,0);
+  assert_eq!(token::Client::new(&w.e,&w.coin).balance(&w.c),1050);
+  assert!(c.try_issue_grant(&1,&10,&op,&w.id(21),&100,&t).is_err()); // reused initial key
+  let (_,wrong)=w.tag(1,21);assert!(c.try_issue_grant(&1,&10,&op,&w.id(21),&100,&wrong).is_err());
+  let (_b,tb)=w.tag(1,22);let (_,out)=w.tag(3,23);let mut h=Vec::new(&w.e);let challenge=BytesN::from_array(&w.e,&[3;32]);
+  assert!(c.try_transfer_words(&id,&h,&out,&challenge).is_err());
+  let ab=w.hop(&id,&h,&a,tb);h.push_back(ab);
+  let (b2,t2)=w.tag(0,24);c.issue_grant(&1,&10,&op,&w.id(22),&100,&t2);
+  assert_eq!(c.get_grant(&1,&10).remaining,50);
+  let (_,t3)=w.tag(0,25);assert!(c.try_issue_grant(&1,&10,&op,&w.id(23),&50,&t3).is_err()); // collateral exhausted
+  assert_eq!(c.get_grant(&1,&10).remaining,50);assert_eq!(c.get_device(&1,&0).reserved,200);
+  assert!(c.try_withdraw(&1,&0,&1).is_err());
+  c.revoke_grant(&1,&10);assert!(c.get_grant(&1,&10).revoked);
+  assert_eq!(token::Client::new(&w.e,&w.coin).balance(&w.head),800);
+  assert!(c.try_issue_grant(&1,&10,&op,&w.id(24),&1,&t3).is_err());
+  w.claim(&w.id(22),&Vec::new(&w.e),&b2);
+  assert_eq!(token::Client::new(&w.e,&w.coin).balance(&w.c),900);
+ }
+ #[test] fn grant_expiry_hop_cap_and_transfer_only_fork_reporting(){
+  let w=World::new();let op=w.accounts[1].clone();let c=w.client();let allowed=Vec::from_array(&w.e,[0u32,1,2,3]);
+  c.create_grant(&1,&11,&op,&0,&allowed,&200,&100,&(w.e.ledger().timestamp()+10),&1);
+  let (a,ta)=w.tag(0,26);let (b,tb)=w.tag(1,27);let (_,tc)=w.tag(2,28);let id=w.id(25);
+  c.issue_grant(&1,&11,&op,&id,&100,&ta);
+  let empty=Vec::new(&w.e);let mut l=empty.clone();let mut r=empty.clone();
+  l.push_back(w.hop(&id,&empty,&a,tb));r.push_back(w.hop(&id,&empty,&a,tc.clone()));
+  assert!(c.try_report_fork(&id,&l,&l).is_err());assert!(c.try_report_fork(&id,&empty,&l).is_err());
+  assert_eq!(c.report_fork(&id,&l,&r),0);assert!(c.has_fork(&id,&0));assert!(c.get_device(&1,&0).flagged);
+  assert_eq!(c.report_fork(&id,&r,&l),0);assert_eq!(c.get_note(&id).status,0);
+  assert_eq!(c.get_device(&1,&0).bond,200);assert_eq!(w.balance(1),800);
+  let challenge=BytesN::from_array(&w.e,&[3;32]);
+  assert!(c.try_transfer_words(&id,&l,&tc,&challenge).is_err());
+  w.claim(&id,&l,&b);assert_eq!(w.balance(1),900);
+  let (_,t)=w.tag(1,29);c.create_grant(&1,&12,&op,&1,&Vec::from_array(&w.e,[1u32,2,3]),&10,&10,&(w.e.ledger().timestamp()+10),&1);
+  w.advance(11);assert!(c.try_issue_grant(&1,&12,&op,&w.id(26),&1,&t).is_err());
  }
 
 }
