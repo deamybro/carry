@@ -1,5 +1,9 @@
 # CARRY — cash that can move without internet
 
+
+## v0.7 polish: full-cover testnet experiment
+
+**[Run the new Cheat us demo, verify live transactions, and review its limitations](README-CHEAT-US.md).** The new browser experiment passed two intentional fork scenarios and an honest three-hop scenario: [CI and screenshots](https://github.com/deamybro/carry/actions/runs/52376526206), [complete live browser transaction evidence](full-cover-browser-evidence.json), and [testnet APK/Web build](https://github.com/deamybro/carry/actions/runs/52376812183). Uses four simulated devices, software keys and test XLM only; it is not a verified physical-device or hardware-backed test. The original wallet is separate.
 CARRY is a prototype for transferring signed digital payment notes from phone to phone while the internet is unavailable. It is intended for market traders, travelers and communities with unreliable connectivity. **Testnet and simulated value only; do not use real funds.**
 
 ## v0.5: integrated Stellar testnet market (experimental)
@@ -87,3 +91,4 @@ Output: `android-shell/out/CARRY-debug.apk`. The lightweight WebView shell is th
 - Unaudited research prototype; do not deposit valuable assets.
 
 Earlier status and architecture records: [v0.4](docs/STATUS-v04.md), [v0.3](docs/STATUS-v03.md), [market plan](docs/MARKET_PLAN.md), [wire format](docs/FORMAT.md). These are historical checkpoints and may predate the successful testnet run above.
+
