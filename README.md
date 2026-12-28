@@ -1,5 +1,25 @@
 # CARRY — cash that can move without internet
 
+## v0.8 — Independent offline wallets (current polish branch)
+
+**Verified on Stellar testnet:** [30 JS tests, offline browser regression, and four independent live wallets](https://github.com/deamybro/carry/actions/runs/52412074903). Four isolated Chromium profiles independently funded and registered software P-256 keys, read the sealed circle and backed note from RPC, disconnected, transferred A → B → C → D, reloaded, rejected a duplicate, and recovered the original signed packet. A alone reconnected and submitted D's payout proof. The claim went to D; all four later waived, closed the note and released every reservation. **21 confirmed transactions**, separate from the 66 earlier v0.7 live fraud/honest transactions. [Claim transaction](https://stellar.expert/explorer/testnet/tx/92e3d3e458d0120d8b4b22cae92f6acc474d6489c7713634daf06b376321095e) · [Closure transaction](https://stellar.expert/explorer/testnet/tx/acfb0f38c34714c27d1fda06544f0315ecde58bcc7c8f966264e9b057dc99c1a) · [Live evidence + screenshots](https://github.com/deamybro/carry/actions/runs/52412074903/artifacts/18097688711).
+
+**How to run (current version):** clone this public repository, switch to polish, use Node 24, then run:
+
+```sh
+npm ci && npm run build && npm run preview -- --port 4174
+```
+
+Open four independent browser profiles, or install the separate **CARRY Devices** debug APK on Android. [Corrected APK and web build](https://github.com/deamybro/carry/actions/runs/52412113576). Static web hosting requires HTTPS for service worker and camera access; the public v0.2 demo below is NOT this version. No deployment of this new web build is claimed.
+
+1. Select **Offline market · independent devices**. A creates a circle online. Others process its invitation, return join requests, receive organizer approvals, then process the exact approvals to register their own software keys.
+2. Each deposits 0.03 test XLM (disposable accounts use Friendbot). A loads 0.01 test XLM. Everyone refreshes their independently fetched Stellar snapshot while online. Four members reserve 0.03 each for one 0.01 note.
+3. Disconnect. Recipient creates an offline receive request; sender reviews and signs; recipient processes signed packet. Repeat through three hops. Use QR, copied packet or file. Reload and replay to verify persistence and deduplication.
+4. Final holder prepares claim; any connected member can courier the exact signed claim. It cannot redirect payout. Reconnect and refresh. Only after confirmed claims, members may knowingly waive remaining claims; close when eligible and verify released reservations.
+
+**Security scope:** the full-cover contract compensates distinct registered claims within the pre-funded circle, not arbitrary strangers. Software WebCrypto keys are nonextractable in browser API but are not hardware-attested or guaranteed single-use. The offline snapshot relies on trusted RPC and can become stale; the contract adjudicates conflicting claims. A signed transfer cannot safely expire into a refund after 45 minutes; only an unsigned draft expires. The signed packet remains recoverable for its original recipient. Offline time cannot be cryptographically proved. Independent physical Android testing, delegated issuance integrated into full-cover, robust TTL/archival and an external audit remain unverified or unfinished. Test XLM only, no mainnet. The v0.7 **Cheat us** adversarial experiment below is separately verified; v0.8 integrated test exercised honest transfer, not independent-device fraud.
+
+
 
 ## v0.7 polish: full-cover testnet experiment
 
@@ -30,7 +50,7 @@ Node 22+; tested with Node 24. Clone this repository, then:
 npm ci && npm run build && npx vite preview --host 0.0.0.0 --port 4174
 ```
 
-Run `npm test` for the 14 JavaScript tests. `node tests/browser.mjs` runs the offline Chromium regression (requires Chromium). On a phone, use the hosted HTTPS demo for service worker/camera support.
+Run `npm test` (30 tests in the current polish CI). `node tests/browser.mjs` runs the offline Chromium regression (requires Chromium). On a phone, use the hosted HTTPS demo for service worker/camera support.
 
 ### Offline demo
 
