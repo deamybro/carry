@@ -24,9 +24,9 @@ async function reload(d){
 async function action(d,name,expected,{packet=false,paste}={}){
  const p=d.page;if(await p.locator('#exchange').isVisible())await p.locator('#close').click();
  if(paste!==undefined)await p.locator('#incoming').fill(paste);
- await p.locator('#status').evaluate(el=>el.textContent='');
+ await p.locator('#status').evaluate(el=>{el.textContent='';el.className=''});
  await p.getByRole('button',{name,exact:true}).click();
- await p.waitForFunction(expected=>{const el=document.querySelector('#status');return el?.classList.contains('error')||el?.textContent?.includes(expected)},expected,{timeout:240000});
+ await p.waitForFunction(expected=>{const el=document.querySelector('#status');return Boolean(el?.textContent)&&(el.classList.contains('error')||el.textContent.includes(expected))},expected,{timeout:240000});
  const msg=await p.locator('#status').innerText();assert.ok(msg.includes(expected),name+': '+msg);
  if(packet){await p.locator('#exchange').waitFor({state:'visible'});return p.locator('#packet').inputValue()}
 }
