@@ -1,0 +1,41 @@
+name: CARRY full-cover testnet verification
+on:
+  push:
+    branches: [polish]
+    paths: ['.github/workflows/carry-polish-testnet.yml']
+permissions:
+  contents: read
+jobs:
+  testnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable && rustup target add wasm32v1-none
+      - run: cp market-contract/Cargo.lock full-cover-contract/Cargo.lock
+      - run: cargo test --locked --manifest-path market-contract/Cargo.toml
+      - run: cargo test --locked --manifest-path full-cover-contract/Cargo.toml
+      - name: Install pinned Stellar CLI
+        run: |
+          curl -fL --retry 3 https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/stellar-cli.tar.gz"
+          tar -xzf "$RUNNER_TEMP/stellar-cli.tar.gz" -C "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/stellar" /usr/local/bin/stellar
+          stellar --version
+      - name: Build full-cover WASM
+        working-directory: full-cover-contract
+        run: stellar contract build --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm test && npm run build
+      - name: Deploy and verify disposable testnet circle
+        env:
+          CARRY_TESTNET_RUN: '1'
+        run: node scripts/full-cover-testnet.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: carry-full-cover-testnet-evidence
+          path: full-cover-testnet-evidence.json
+          if-no-files-found: warn
