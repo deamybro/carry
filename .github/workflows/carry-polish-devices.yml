@@ -18,7 +18,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci && npm test && npm run build
-      - name: Four offline browser profiles with fixture
+      - name: Four offline browser profiles (local fixture, no network transactions)
         run: |
           npm run preview -- --port 4174 > /tmp/carry-preview.log 2>&1 &
           pid=$!
