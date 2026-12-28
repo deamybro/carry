@@ -1,0 +1,69 @@
+name: CARRY polish Android and web package
+on:
+  push:
+    branches: [polish]
+    paths: ['.github/workflows/carry-polish-devices-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/polish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: npm ci && npm test
+      - name: Configure separate installable testnet preview
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('android-shell/AndroidManifest.xml')
+          s=p.read_text()
+          s=s.replace('package="org.carry.cash"','package="org.carry.cash.devices"')
+          s=s.replace('android:versionCode="5"','android:versionCode="8"')
+          s=s.replace('android:versionName="0.5.0"','android:versionName="0.8.0-devices"')
+          s=s.replace('android:label="CARRY"','android:label="CARRY Devices" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"')
+          s=s.replace('android:name=".MainActivity"','android:name="org.carry.cash.MainActivity"')
+          assert 'org.carry.cash.devices' in s and '0.8.0-devices' in s and 'CARRY Devices' in s
+          p.write_text(s)
+          PY
+      - name: Build, sign and verify APK
+        run: |
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          export ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          bash scripts/build-shell-apk.sh
+          mkdir -p delivery
+          cp android-shell/out/CARRY-debug.apk delivery/CARRY-v0.8-devices-testnet-debug.apk
+          cp android-shell/out/apk-badging.txt delivery/apk-badging.txt
+          grep -q "name='org.carry.cash.devices'" delivery/apk-badging.txt
+          grep -q "versionName='0.8.0-devices'" delivery/apk-badging.txt
+          grep -q "application-label:'CARRY Devices'" delivery/apk-badging.txt
+          grep -q "android.permission.INTERNET" delivery/apk-badging.txt
+          unzip -p delivery/CARRY-v0.8-devices-testnet-debug.apk 'assets/public/assets/*.js' > /tmp/carry-apk.js
+          grep -Fq 'Cheat us' /tmp/carry-apk.js
+          grep -Fq 'Offline market · independent devices' /tmp/carry-apk.js
+          grep -Fq 'CDZI3MCHH5MKCHNNFGFUNAPNMUQVBXIUECFH5GJN4JL2SUUU32CUIN4G' /tmp/carry-apk.js
+          (cd delivery && sha256sum CARRY-v0.8-devices-testnet-debug.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-v08-devices-testnet-apk
+          path: delivery/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-v08-devices-web
+          path: dist/
+          if-no-files-found: error
