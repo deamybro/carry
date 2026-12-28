@@ -1,0 +1,561 @@
+{
+  "network": "testnet",
+  "run": "https://github.com/deamybro/carry/actions/runs/52376526206",
+  "scenarios": [
+    {
+      "network": "testnet",
+      "hardware": "software-simulated tags",
+      "mode": "cheat",
+      "contract": "CDZI3MCHH5MKCHNNFGFUNAPNMUQVBXIUECFH5GJN4JL2SUUU32CUIN4G",
+      "circle": 1084059190,
+      "note": "5820c9452baeced111ae824b759cb624791dd6a8ce2cd50ba0480362508f0f4b",
+      "receipts": [
+        {
+          "label": "Create settlement circle",
+          "hash": "5ab13c657e9bf9842dff41610f00fa10ab17ecf80b95bac1512ca2c518df92d5"
+        },
+        {
+          "label": "Admit Ada",
+          "hash": "1edfb9b7ca0d63aab0f0b28eb58e5039149eb62d359945da88fee05c4f788319"
+        },
+        {
+          "label": "Register Ada signing key",
+          "hash": "a69b6769657007896669c1582ac6a4cfd8f0e12875c4239f0bc31f4fd170b361"
+        },
+        {
+          "label": "Lock Ada collateral",
+          "hash": "cfbc5374e2e4ca8672078030104fb5a23ba46c931942a30b7efdda5884350b7c"
+        },
+        {
+          "label": "Admit Fruit stall",
+          "hash": "ecc3eb872e1bf841c1185688e598315505ceefd68e2f6e480ea0de517a1a7073"
+        },
+        {
+          "label": "Register Fruit stall signing key",
+          "hash": "27fa4552c7730970169bfb129711f2baa5cf4586bc84124a16b89ab52067d5d5"
+        },
+        {
+          "label": "Lock Fruit stall collateral",
+          "hash": "5b5cc8e7f96c39f06dd5d6cfaf6eb779334bdf8ea4d7ea2c8cf5dbb8cf8c44c2"
+        },
+        {
+          "label": "Admit Tailor",
+          "hash": "f2b48dcc559c0e0c397c37f633bd161a3ff3eb02ddc547ff7d7112ddab25926b"
+        },
+        {
+          "label": "Register Tailor signing key",
+          "hash": "1b92aaff5a18738d10715451f4ce9d795a883cbec6adb6d327a6decfb55804b7"
+        },
+        {
+          "label": "Lock Tailor collateral",
+          "hash": "b1a4ef055afd2fef45f304e4d533e1b6411c44bd975534d44c496f05e89decb3"
+        },
+        {
+          "label": "Admit Rice stall",
+          "hash": "3982f2e4635bac1ca3e051b4a80749ab608dad298ea4ec207685e7805720da25"
+        },
+        {
+          "label": "Register Rice stall signing key",
+          "hash": "3d45d87067f8f29a42921626e53676506063458e256b964a833f0f6eac9a80b2"
+        },
+        {
+          "label": "Lock Rice stall collateral",
+          "hash": "141966087d3aca6905c1912e7b3407a0f8611385d930072db58f0d1bbb7f1ecc"
+        },
+        {
+          "label": "Load backed note",
+          "hash": "cf65b8fe69a2f3b131e74372762062efcd591df38dfe1d7d21c79832260752a2"
+        },
+        {
+          "label": "Ada redeems principal first",
+          "hash": "46d5f824002d939ee5583d56dbcb4ffa8066547d5e18b0dc1e5f9719f222ce9d"
+        },
+        {
+          "label": "Fruit stall files conflict proof",
+          "hash": "09d218f6a66446a56be637c2b52395d7ddeb947262d1ecd7bc8ca5fdf0d833b9"
+        },
+        {
+          "label": "Tailor files conflict proof",
+          "hash": "5fe228b72ca7f94c3305cebaa704be492b26731ddc25badcb6f6306a5717487d"
+        },
+        {
+          "label": "Rice stall files conflict proof",
+          "hash": "be0a3ad99d718b6e3043c667d3dc8b5f64cb93e353d068c4fe4503c5ff989ea9"
+        },
+        {
+          "label": "Ada waives further claims",
+          "hash": "27231ca5a690349334f48a430b825ff22aa4b43cfb8ecf605bbd89af751e2182"
+        },
+        {
+          "label": "Fruit stall waives further claims",
+          "hash": "1fd792eea803f534b2855f2f17a9f0ee5c2200c117512d0acdf42a4c8d9ac6c7"
+        },
+        {
+          "label": "Tailor waives further claims",
+          "hash": "a22c475d42af03b0dd8c4d8bf22564f958aedad14ad6b0a5859ceb24d2bd7e09"
+        },
+        {
+          "label": "Rice stall waives further claims",
+          "hash": "17273867dc898eff4ab4a0fecf06cc1a4566084c1dcd747b8c5256806e2f4369"
+        },
+        {
+          "label": "Close and settle compensation",
+          "hash": "a6bf4371bcb3b5d7cce3d150edc87f53cb70e62f4179c32f7683cfd929c817e3"
+        }
+      ],
+      "checks": [
+        {
+          "label": "Replay rejected",
+          "rejectedAt": "simulation",
+          "error": "HostError: Error(WasmVm, InvalidAction)"
+        },
+        {
+          "label": "Premature close rejected",
+          "rejectedAt": "simulation",
+          "error": "HostError: Error(WasmVm, InvalidAction)"
+        }
+      ],
+      "payouts": [
+        "GBZWCHE7CGBGXTHOS42JG4IUUIK4PAROEUU2KXKYSZWE2TAX72NV4XNS",
+        "GALPCMFKDE2VKFSKQPSYYTTCPZTNJ2GKPQ3FS3C3YHCUPOSW7SOHHKAE",
+        "GA4VTAFJTXLMHRKSFNDYAV7AAUTGJTZM5J43YCUJ5E6U2PY2APFYV6V7",
+        "GDDBQZ7N6BQDV7L32FLRO74QZEZCOVBI2ASZXPOG6A3GKEHYTZZWIYLC"
+      ],
+      "snapshot": {
+        "scope": "83dc93a2f5046945e06eb2b916cba87866930e2125cad96fab7d85e27c275100",
+        "note": "5820c9452baeced111ae824b759cb624791dd6a8ce2cd50ba0480362508f0f4b",
+        "circle": 1084059190,
+        "tags": [
+          {
+            "device": 0,
+            "key": "04cb3444dc329f4c9e14c12c2b05f86952f36ef7d8284423cb2f2852acb539693f45714e6d92f0f3ac6602b1e26067870d3708af9b81cd48c96787df7629eff065"
+          },
+          {
+            "device": 1,
+            "key": "0493bf782f2e39b9b51cfbf4da8ac6448104c608645f73c2c795c168cf482b5c2acb5bd5e53cfa508379679eb3c50a30d43f2641a01347e73e50e7734c9f85f12a"
+          },
+          {
+            "device": 2,
+            "key": "040a8edcb2c259d6e6b96996f366993290d8d38d7981a924c7c37fd6a5a22ce52635d0045b167a705cea4ea6752e7f5ff4d1220a645e0f551464a5ea5e7247adaa"
+          },
+          {
+            "device": 3,
+            "key": "04e59ec274368e406780cea8fff4ebf38c1c3c0df641765504a2f0a48bcb0ae1114ab41fc811bfc47e6a6f62402564b875d10ed28753a8704b2ef8743072457805"
+          }
+        ],
+        "payouts": [
+          "GBZWCHE7CGBGXTHOS42JG4IUUIK4PAROEUU2KXKYSZWE2TAX72NV4XNS",
+          "GALPCMFKDE2VKFSKQPSYYTTCPZTNJ2GKPQ3FS3C3YHCUPOSW7SOHHKAE",
+          "GA4VTAFJTXLMHRKSFNDYAV7AAUTGJTZM5J43YCUJ5E6U2PY2APFYV6V7",
+          "GDDBQZ7N6BQDV7L32FLRO74QZEZCOVBI2ASZXPOG6A3GKEHYTZZWIYLC"
+        ],
+        "spendBy": 1798489501,
+        "claimBy": 1798491301,
+        "value": "100000",
+        "reserveEach": "300000"
+      },
+      "balanceDeltas": [
+        "100000",
+        "100000",
+        "100000",
+        "100000"
+      ],
+      "bonds": [
+        {
+          "bond": "0",
+          "reserved": "0",
+          "flagged": true
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        }
+      ],
+      "finalStatus": 2,
+      "summary": {
+        "noteValueStroops": "100000",
+        "victims": 3,
+        "eachCompensationStroops": "100000",
+        "culpritBondAfter": "0",
+        "honestBondsRestored": true
+      }
+    },
+    {
+      "network": "testnet",
+      "hardware": "software-simulated tags",
+      "mode": "cheat",
+      "contract": "CDZI3MCHH5MKCHNNFGFUNAPNMUQVBXIUECFH5GJN4JL2SUUU32CUIN4G",
+      "circle": 2391262219,
+      "note": "67c20b73f456fa6097507293dd922e0d838d709fde39f6835539b319dcfd4551",
+      "receipts": [
+        {
+          "label": "Create settlement circle",
+          "hash": "a4b30df46ea7fae0bfe3cc36b1b19c1541b5e7992c6da8f68bda86934d5ad006"
+        },
+        {
+          "label": "Admit Ada",
+          "hash": "ed95f9757920da12ecbd87f4b7f1073a3208435dc5b19411c7ede2bab142f263"
+        },
+        {
+          "label": "Register Ada signing key",
+          "hash": "a9f8073f30158fce75d3846a14705e5c2ab28788fb2968b854dbb48f823a2a05"
+        },
+        {
+          "label": "Lock Ada collateral",
+          "hash": "c4c7f872f223f677ca0d2607822eb75136d675e97fee36b34b073a7a68d589a9"
+        },
+        {
+          "label": "Admit Fruit stall",
+          "hash": "69912975152d3ab97ab9f7b89850f7603033c182f32d9428204c1b3d41776263"
+        },
+        {
+          "label": "Register Fruit stall signing key",
+          "hash": "35df0f08b419e418912cc5dd1b6c85ccdde663b0c650ba73f3b1f27373128dd1"
+        },
+        {
+          "label": "Lock Fruit stall collateral",
+          "hash": "b95303264b3ac7c171ca21e9dbdad45475ee9bb8200d095d4899c44ee389d02b"
+        },
+        {
+          "label": "Admit Tailor",
+          "hash": "e86f7db3470724dd12baa33533add228d5cd747840c5e7d40b344991e498eac9"
+        },
+        {
+          "label": "Register Tailor signing key",
+          "hash": "692e2f01febfb1e13585a68386dd2a514cde5e397b6c4990b51235850ea2dfd8"
+        },
+        {
+          "label": "Lock Tailor collateral",
+          "hash": "d025714e751f91813ab16b2b2d9dcc336181940d87fb55ed57b5a2b0ec3c3abf"
+        },
+        {
+          "label": "Admit Rice stall",
+          "hash": "9f38bfce3880e1d67b196f271b88f62ef00d993d02f976178184998237f49d8d"
+        },
+        {
+          "label": "Register Rice stall signing key",
+          "hash": "370d0a4ad924168b8a7da7a060d285308bd7271f5e1656ff88c6ca244d195254"
+        },
+        {
+          "label": "Lock Rice stall collateral",
+          "hash": "3abfe4835c34c90e6b3a0e3ddf9237b707238f441a0469e1fbf6be6ec697d7fd"
+        },
+        {
+          "label": "Load backed note",
+          "hash": "39a90b0bd3d0035db5a450f0e0f9c527a3506ee9ab0a94ac6bff19189d405f1c"
+        },
+        {
+          "label": "Ada redeems principal first",
+          "hash": "faa53135f3159ef889042fc977b3f4aba14593ed3d0cccd1fba4c42d019c26df"
+        },
+        {
+          "label": "Fruit stall files conflict proof",
+          "hash": "53ea6aca3cd8b3dd843fff35b193925e843e04606e2403407833934c6220d701"
+        },
+        {
+          "label": "Tailor files conflict proof",
+          "hash": "7abeefcfe31282524c61c60a5e393560c87697ffebfbd1b2900c273c5b894afb"
+        },
+        {
+          "label": "Rice stall files conflict proof",
+          "hash": "f8d4d49741d24dc870c2c4bfebe9a0c7615cf42b5141848d464b4278f4f9ec30"
+        },
+        {
+          "label": "Ada waives further claims",
+          "hash": "ccf81d94fa7ab01ffef9bf2f1c1fac9e321ee59b03368ca1b77adaefc8dc31a4"
+        },
+        {
+          "label": "Fruit stall waives further claims",
+          "hash": "cc8ab84192f192d339c022680e5c11019a940b1c0a89733aec45bf3e9cd63350"
+        },
+        {
+          "label": "Tailor waives further claims",
+          "hash": "1f941970cac893d90eced341f47b6eaa20053631430f68263d17e235dbb0fc09"
+        },
+        {
+          "label": "Rice stall waives further claims",
+          "hash": "34ed4f5857aca629b8ff36c888f4ea3e5f6694dd1c90faa7ceb9bb7b0a83b6ee"
+        },
+        {
+          "label": "Close and settle compensation",
+          "hash": "ad880a01ca874d302ed58e892ad9ba25e1f6ec367e54d3dd3f6b74f5c5d75e94"
+        }
+      ],
+      "checks": [
+        {
+          "label": "Replay rejected",
+          "rejectedAt": "simulation",
+          "error": "HostError: Error(WasmVm, InvalidAction)"
+        },
+        {
+          "label": "Premature close rejected",
+          "rejectedAt": "simulation",
+          "error": "HostError: Error(WasmVm, InvalidAction)"
+        }
+      ],
+      "payouts": [
+        "GAVG7GSZVMSTVLZTJBERMRFII4HVCIQMKFSPNNYTKFRXTRSZR53Z66O6",
+        "GDPE3YKSHJTOANZMJKNAVYQASHXDOH74JNBJQOKXETOWLVIST5HCFXJA",
+        "GCFYEOKD7N2IZ2XKMWPO2EMDN5275ENFRHPEDWJVGOMTDXC4FLPBTHRR",
+        "GBLEJ7DMBFX2DTHYVZ4OPKCOGN7LNSFOSFZTTPKS6H2MTKNLSIV5BYCV"
+      ],
+      "snapshot": {
+        "scope": "83dc93a2f5046945e06eb2b916cba87866930e2125cad96fab7d85e27c275100",
+        "note": "67c20b73f456fa6097507293dd922e0d838d709fde39f6835539b319dcfd4551",
+        "circle": 2391262219,
+        "tags": [
+          {
+            "device": 0,
+            "key": "04351135a6b638d211b0374aa7cbff70f253f26258f74ba03bf88e0f22962e7abd4caa3ee127c8cf6f2c025311b5241f836a39931398ec8e35b5386fc75bd08f53"
+          },
+          {
+            "device": 1,
+            "key": "04ae0221ef56c42f8765df93078acb97f46ccc08ec3a1a81f53c9794dca8de00fc7e8da26658d21dbcf065792fe6e9f8b2c9cbb45bbf9f485cbc77d64806542fd2"
+          },
+          {
+            "device": 2,
+            "key": "0412438efc23512682b769e6057c8eb48e8eb8805db24cd4c14aca5481d18c78660d8ce09fb634b6e6387b541fb09ad50635d6662c2c40d57722abbd305e390244"
+          },
+          {
+            "device": 3,
+            "key": "04dbd82d31cf50e972c224576ffb0b43619a0241f343dc0c2c3bbcf9975060e51b0ca08d264fd8ec36f7e3381f1738b0665aa4bfcbf93451b44b672b144b4ff9c7"
+          }
+        ],
+        "payouts": [
+          "GAVG7GSZVMSTVLZTJBERMRFII4HVCIQMKFSPNNYTKFRXTRSZR53Z66O6",
+          "GDPE3YKSHJTOANZMJKNAVYQASHXDOH74JNBJQOKXETOWLVIST5HCFXJA",
+          "GCFYEOKD7N2IZ2XKMWPO2EMDN5275ENFRHPEDWJVGOMTDXC4FLPBTHRR",
+          "GBLEJ7DMBFX2DTHYVZ4OPKCOGN7LNSFOSFZTTPKS6H2MTKNLSIV5BYCV"
+        ],
+        "spendBy": 1798489641,
+        "claimBy": 1798491441,
+        "value": "100000",
+        "reserveEach": "300000"
+      },
+      "balanceDeltas": [
+        "100000",
+        "100000",
+        "100000",
+        "100000"
+      ],
+      "bonds": [
+        {
+          "bond": "0",
+          "reserved": "0",
+          "flagged": true
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        }
+      ],
+      "finalStatus": 2,
+      "summary": {
+        "noteValueStroops": "100000",
+        "victims": 3,
+        "eachCompensationStroops": "100000",
+        "culpritBondAfter": "0",
+        "honestBondsRestored": true
+      }
+    },
+    {
+      "network": "testnet",
+      "hardware": "software-simulated tags",
+      "mode": "honest",
+      "contract": "CDZI3MCHH5MKCHNNFGFUNAPNMUQVBXIUECFH5GJN4JL2SUUU32CUIN4G",
+      "circle": 1197530464,
+      "note": "b3faa05992ff9d4f9383b9bd4f3cfb369bf41385f4e32f22cb1f307fa372a24d",
+      "receipts": [
+        {
+          "label": "Create settlement circle",
+          "hash": "e75d9d432fa53f26ae6b2d821c3fb77c9bab746a7ffecaf41e8f23534f5440a4"
+        },
+        {
+          "label": "Admit Ada",
+          "hash": "d70b2d9260dc3f2a93404e918c32b5a7f128e9cb709ce4011fba7d1829d711b6"
+        },
+        {
+          "label": "Register Ada signing key",
+          "hash": "fb2dd0ecb4f7d34db2857cc781df04837b0343cf83a8135b9ee2ef878d9227ca"
+        },
+        {
+          "label": "Lock Ada collateral",
+          "hash": "966c43b174e4bc1922c3db9aa3cf86859e0d5a9c1e08fe141e64c339897785b7"
+        },
+        {
+          "label": "Admit Fruit stall",
+          "hash": "658d268bc13160bcd172d720d0ad75f992fa97fff3f68b1540bf602bcd8e7872"
+        },
+        {
+          "label": "Register Fruit stall signing key",
+          "hash": "34b3f77de0fb139a4eabc0aaed244fe3bebd3ec283a142a14532932fbd6b3118"
+        },
+        {
+          "label": "Lock Fruit stall collateral",
+          "hash": "935505ffbd7b7a36ec70d5aee6d239d94aecead68434ef9f6ffdf0b34322f444"
+        },
+        {
+          "label": "Admit Tailor",
+          "hash": "dd23a5af6739c885729bb07b553ac32f4721adda150fe477c01110c4a1ac115e"
+        },
+        {
+          "label": "Register Tailor signing key",
+          "hash": "7e6fb50c827b8d1d2b4d04a1192f13cc7aefa1bd48b4516bc66cdeba44d92f46"
+        },
+        {
+          "label": "Lock Tailor collateral",
+          "hash": "bdd765f86d576660f9d0e4e7d09e48455cea23a4ddeecf3535a243cff8b95d31"
+        },
+        {
+          "label": "Admit Rice stall",
+          "hash": "8d29d0931030c8f31fe23867e4bdfa77821e6df9983a816fd8b1eb2d356404d6"
+        },
+        {
+          "label": "Register Rice stall signing key",
+          "hash": "ab549be6ed0f051d19f399fe87b07bcae33a27d6d36e0f223db9328636850e35"
+        },
+        {
+          "label": "Lock Rice stall collateral",
+          "hash": "e8da0eaa942fd1eb83fa1c5ace691f224e92f52e797c93a0e4ace2f9d1094c0f"
+        },
+        {
+          "label": "Load backed note",
+          "hash": "3c760c42703f4c4626707e3b6e0eeb93aeda6ff4cb504c23a04b27dbe88c18f1"
+        },
+        {
+          "label": "Final holder redeems principal",
+          "hash": "5d8a4b5ee7f75aee589ddd59936b3b19b6eecb3fac0e4ce2d8b3b0755a520122"
+        },
+        {
+          "label": "Ada waives further claims",
+          "hash": "49e554c1317a6bb3b0ab669ec20ef79f6bf955837b370291052f484d21f5b27a"
+        },
+        {
+          "label": "Fruit stall waives further claims",
+          "hash": "8a5f9124bf3e7524791c1f8a464cfc7e8df8852fbff002e76354c75bd39c710d"
+        },
+        {
+          "label": "Tailor waives further claims",
+          "hash": "46bc6b3da73a65fd448c332de84f00b231ad9e95769ae8796a790f9541b90e6d"
+        },
+        {
+          "label": "Rice stall waives further claims",
+          "hash": "55b0d64c23e772ad1e49cd50ab92281a3741b60d3f680c6e356c8857db512437"
+        },
+        {
+          "label": "Close and settle compensation",
+          "hash": "4c27462015bc90aa11583613c50ea699d7338960156cb706e6dbfa0e8c26afbc"
+        }
+      ],
+      "checks": [
+        {
+          "label": "Replay rejected",
+          "rejectedAt": "simulation",
+          "error": "HostError: Error(WasmVm, InvalidAction)"
+        },
+        {
+          "label": "Premature close rejected",
+          "rejectedAt": "simulation",
+          "error": "HostError: Error(WasmVm, InvalidAction)"
+        }
+      ],
+      "payouts": [
+        "GCWOHYVOJJICBINH6H35NI43RKMCH72ZGA5PLXNKTYNFE3AU3WELES42",
+        "GBOV7Z3M7HIWFWTK77TXYBRVQYVRBU3PXECNWC6Y4BK455OCOT62UOMW",
+        "GC476ICIHY3QZWY364KN5YIF72G7OOKWGFTOG3TCJNO553AVRMA5UZF2",
+        "GC6A5TZEORJHNGCSCILX3BODFQS2EAOEC3D2HSGMAET5PLM2JO2EETCO"
+      ],
+      "snapshot": {
+        "scope": "83dc93a2f5046945e06eb2b916cba87866930e2125cad96fab7d85e27c275100",
+        "note": "b3faa05992ff9d4f9383b9bd4f3cfb369bf41385f4e32f22cb1f307fa372a24d",
+        "circle": 1197530464,
+        "tags": [
+          {
+            "device": 0,
+            "key": "04bac62bde5be33f7bbfa5c11df77b51d8b7cae9f2748eb2d86b51bfa4c68042eeee672f365f76f613d5f5429e929220d5c3b5d5a4430905df208baf3dc5d54153"
+          },
+          {
+            "device": 1,
+            "key": "043d9ed7956257d1a99e387b806b5522602d500687932d9646d08511b4065825dfd0806b27ea4396a5647dd8e54c55026b3c4b4c15dc4d143a8448fc7c78c6a60e"
+          },
+          {
+            "device": 2,
+            "key": "049565a153d0166e51c1168b93eb00aedcc0721ed24eadbfdb4e1eb84e4cf8d62970c7f18892f78fa89de409d985ccc8e0a85ba173ad4a405bc5d70ad1962cd30a"
+          },
+          {
+            "device": 3,
+            "key": "04164d670cb2c9fb92987a78e57f88c4bc6e63e87f5c605b95e7594cf2555972dd94fe86dedbe4da3115bfe462bdcbde72dfa90a927b01cb23b6f65066fdc4747d"
+          }
+        ],
+        "payouts": [
+          "GCWOHYVOJJICBINH6H35NI43RKMCH72ZGA5PLXNKTYNFE3AU3WELES42",
+          "GBOV7Z3M7HIWFWTK77TXYBRVQYVRBU3PXECNWC6Y4BK455OCOT62UOMW",
+          "GC476ICIHY3QZWY364KN5YIF72G7OOKWGFTOG3TCJNO553AVRMA5UZF2",
+          "GC6A5TZEORJHNGCSCILX3BODFQS2EAOEC3D2HSGMAET5PLM2JO2EETCO"
+        ],
+        "spendBy": 1798489781,
+        "claimBy": 1798491581,
+        "value": "100000",
+        "reserveEach": "300000"
+      },
+      "balanceDeltas": [
+        "0",
+        "0",
+        "0",
+        "100000"
+      ],
+      "bonds": [
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        },
+        {
+          "bond": "300000",
+          "reserved": "0",
+          "flagged": false
+        }
+      ],
+      "finalStatus": 2,
+      "summary": {
+        "noteValueStroops": "100000",
+        "victims": 0,
+        "eachCompensationStroops": "0",
+        "culpritBondAfter": "300000",
+        "honestBondsRestored": true
+      }
+    }
+  ]
+}
