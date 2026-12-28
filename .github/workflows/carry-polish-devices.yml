@@ -1,0 +1,47 @@
+name: CARRY independent devices testnet
+on:
+  push:
+    branches: [polish]
+    paths: ['.github/workflows/carry-polish-devices.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  devices:
+    if: github.ref == 'refs/heads/polish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm test && npm run build
+      - name: Four offline browser profiles with fixture
+        run: |
+          npm run preview -- --port 4174 > /tmp/carry-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:4174 >/dev/null && break; sleep 1; done
+          node tests/full-cover-devices-browser.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-device-local-fixture
+          path: full-cover-device-evidence/
+      - name: Four independent wallets on Stellar testnet
+        env:
+          CARRY_LIVE: '1'
+        run: |
+          rm -rf full-cover-device-evidence
+          npm run preview -- --port 4174 > /tmp/carry-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:4174 >/dev/null && break; sleep 1; done
+          node tests/full-cover-devices-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: carry-device-live-evidence
+          path: full-cover-device-evidence/
+          if-no-files-found: warn
