@@ -1,6 +1,6 @@
 import {hex,unhex,concat} from './protocol.mjs';
 const PREFIX='CARRY2:', MARKET_PREFIX='CARRY3:';
-const marketTypes=new Set(['market-join','market-invite','market-request','market-note']);
+const marketTypes=new Set(['market-join','market-invite','market-request','market-note','fc-circle','fc-join','fc-invite','fc-request','fc-note','fc-claim']);
 const to64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const from64=s=>{if(!/^[A-Za-z0-9_-]+$/.test(s)||s.length>16000)throw Error('Invalid packet encoding');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
 const num=(n,size)=>{if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid packet number');const b=new Uint8Array(size);let v=BigInt(n);for(let i=size-1;i>=0;i--){b[i]=Number(v&255n);v>>=8n}if(v)throw Error('Packet number overflow');return b};
@@ -9,3 +9,4 @@ export function decodePacket(raw){const s=raw.trim();if(!s)throw Error('No packe
 // Chunking is transport only; the full reconstructed packet is still cryptographically validated.
 export async function frames(s){if(s.length<=450)return [s];const digest=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).slice(0,16);const chunks=s.match(/.{1,400}/g);return chunks.map((c,i)=>`C2F:${digest}:${i+1}:${chunks.length}:${c}`)}
 export class FrameCollector{constructor(){this.reset()}reset(){this.id=null;this.count=0;this.parts=new Map()}async add(s){if(!s.startsWith('C2F:')){decodePacket(s);this.reset();return {done:true,packet:s}}const m=/^C2F:([a-f0-9]{16}):(\d+):(\d+):([A-Za-z0-9_:-]+)$/.exec(s);if(!m)throw Error('Invalid QR part');const [,id,is,ns,part]=m,i=Number(is),n=Number(ns);if(n<2||n>40||i<1||i>n||part.length>400)throw Error('Invalid QR part range');if(this.id&&(id!==this.id||n!==this.count))throw Error('Different payment QR. Restart scanning to switch payments.');this.id=id;this.count=n;if(this.parts.has(i)&&this.parts.get(i)!==part)throw Error('Conflicting QR part');this.parts.set(i,part);if(this.parts.size<n)return {done:false,received:this.parts.size,total:n};const packet=Array.from({length:n},(_,j)=>this.parts.get(j+1)).join('');const expected=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(packet))).slice(0,16);if(expected!==id){this.reset();throw Error('QR packet checksum mismatch')}decodePacket(packet);this.reset();return {done:true,packet}}}
+
