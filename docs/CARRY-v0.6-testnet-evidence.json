@@ -1,0 +1,163 @@
+{
+  "version": "v0.6-experimental",
+  "network": "testnet",
+  "hardware": "software-simulated tags",
+  "demo": true,
+  "contract": "CACOJLVM5LQLIQMOBWCEY72SW7R3Y7LQXNVG2Q2R5LJBUEIVJ46XDXGE",
+  "receipts": [
+    {
+      "label": "upload market wasm",
+      "hash": "84349fd9285d17dc02964a067f16bc5b9d333732766202adbc13e7ed2423d4ed"
+    },
+    {
+      "label": "deploy demo market",
+      "hash": "6f2815e10fe3acaea6ff0f9c479d1beef2aea953acc9e8c04b95c6d5179b5365"
+    },
+    {
+      "label": "create market",
+      "hash": "572d3ba01c49186bfaa4d0965e3dce839a357fb5f96f7c9a81f07d59080bbdb5"
+    },
+    {
+      "label": "admit sender",
+      "hash": "cddfcccff087d0619f2a4a9c99d431b0c402a7a81deee6a394b4cd3095b0819a"
+    },
+    {
+      "label": "jointly admit receiver",
+      "hash": "accb5d56956d2f0e2692e4c2292ebb2da2ab1a52a3ecdb3ebbf2d365b8ec8c61"
+    },
+    {
+      "label": "sender collateral",
+      "hash": "a3a27b0ca9abbaa61b8ced052f308ec46b4fa7fb6550b115821fbb56ce8b59b7"
+    },
+    {
+      "label": "receiver collateral",
+      "hash": "9116f74a671d063546de6f79da8117ceaef21ca747d5a14534a6c9e37cf13aa8"
+    },
+    {
+      "label": "load note 31f4f914",
+      "hash": "6b03b510aa40cac18cdcb62351fd42e92f7cef84617f08344dbe1f490b7fc743"
+    },
+    {
+      "label": "claim by current recipient",
+      "hash": "f3e028ec588481575ad8c369f8ae73effdf44df5ee82b63608b45318478da479"
+    },
+    {
+      "label": "load note 4cd7411f",
+      "hash": "c4b12b0e7fc04c970529ae8442ff1d856af5fd3e1a507c3eb74bb4ae28c0aed1"
+    },
+    {
+      "label": "recipient-authorized cancellation to previous holder",
+      "hash": "5fd19ec550d5b5610647388880743058669342927f66ee451286c2ea5a1e0be3"
+    },
+    {
+      "label": "admit third simulated device",
+      "hash": "2c2e5b21739436ac83ac75269660bb9f98c8e38b9b246b193a27002232b1057e"
+    },
+    {
+      "label": "grant collateral device 0",
+      "hash": "18c0ba710278a88714174e6559e88e93232b26593e4da2326cdf24436b9b6b38"
+    },
+    {
+      "label": "grant collateral device 1",
+      "hash": "dcdeaaadbee9f2ca988947ed228336cad11c67c6e54a0daab4ca17ef28e17400"
+    },
+    {
+      "label": "grant collateral device 2",
+      "hash": "22c5a473d879e0d30b8fac967d37836492837f8c7a52387d712711f1fb77b01b"
+    },
+    {
+      "label": "fund delegated issuance grant",
+      "hash": "c125ec0b12b2c37531464687597449ac6bd14d00f1c75a29ac29159857908093"
+    },
+    {
+      "label": "delegate issues fully backed note",
+      "hash": "6669a2b31268d289c370ec2f13a3253169383d5ee7222819e263768e45408b1c"
+    },
+    {
+      "label": "redeem delegated note after two signed hops",
+      "hash": "790608d94a8ccf87eae1b1eb19268b5ae090e9f815b23041f9aa0af420f54bba"
+    },
+    {
+      "label": "delegate issues fully backed note",
+      "hash": "4f38af68054918e771cc1f38b64774d1e95f9f4533ba9538bc938a8a8cd9ab66"
+    },
+    {
+      "label": "permissionless transfer-only fork report",
+      "hash": "2d1ff23e950b2f858a5240ca734b50316446bf6243a301527949dbd04aae15cf"
+    },
+    {
+      "label": "revoke unused issuance budget",
+      "hash": "5ed6928a3a7220cb313eda5d5591c6187236270fac955b3d48af7d832a50ea41"
+    },
+    {
+      "label": "existing note survives grant revocation and fork report",
+      "hash": "cd2c6e999fbcb98d7dfdb42fb01649c8ed5a946f003eedf731df5c56cf228708"
+    }
+  ],
+  "checks": [
+    {
+      "label": "reject exact claim replay",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject old owner cancellation",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(Crypto, InvalidInput)"
+    },
+    {
+      "label": "reject cancellation replay",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject wrong operator",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject note cap excess",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject excluded device on chain",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject third hop on chain",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject wrong operator",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject note cap excess",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject identical fork proof",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject revoked grant issuance",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    }
+  ],
+  "scope": "2f1f9715c601020891911f159ea40c3672420a98f5f5066ec46d0868a1a1ddf5",
+  "grant": {
+    "id": 7,
+    "remainingBeforeRevoke": "500000",
+    "remainingAfterRevoke": "0",
+    "forkDevice": 0,
+    "maxHops": 2,
+    "hardwareVerified": false
+  }
+}
