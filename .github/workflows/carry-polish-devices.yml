@@ -2,7 +2,7 @@ name: CARRY independent devices testnet
 on:
   push:
     branches: [polish]
-    paths: ['.github/workflows/carry-polish-devices.yml']
+    paths: ['.github/workflows/carry-polish-devices.yml', 'src/full-cover-client.mjs', 'src/full-cover-device.mjs', 'src/full-cover-store.mjs', 'src/full-cover-ui.mjs', 'tests/full-cover-devices-browser.mjs']
   workflow_dispatch:
 permissions:
   contents: read
