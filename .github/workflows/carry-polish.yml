@@ -8,14 +8,22 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable && rustup target add wasm32v1-none
-      - name: Reuse the identical pinned dependency lock
-        run: cp market-contract/Cargo.lock full-cover-contract/Cargo.lock
+      - run: cp market-contract/Cargo.lock full-cover-contract/Cargo.lock
       - run: cargo test --locked --manifest-path market-contract/Cargo.toml
       - run: cargo test --locked --manifest-path full-cover-contract/Cargo.toml -- --nocapture
-      - run: cargo build --locked --release --target wasm32v1-none --manifest-path full-cover-contract/Cargo.toml
+      - name: Install pinned Stellar CLI
+        run: |
+          curl -fL --retry 3 https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/stellar-cli.tar.gz"
+          tar -xzf "$RUNNER_TEMP/stellar-cli.tar.gz" -C "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/stellar" /usr/local/bin/stellar
+          stellar --version
+      - name: Build full-cover WASM
+        working-directory: full-cover-contract
+        run: stellar contract build --locked
       - uses: actions/upload-artifact@v4
         with:
           name: carry-full-cover-wasm
