@@ -2,7 +2,7 @@ name: CARRY polish Android and web package
 on:
   push:
     branches: [polish]
-    paths: ['.github/workflows/carry-polish-devices-android.yml']
+    paths: ['.github/workflows/carry-polish-devices-android.yml', 'src/full-cover-client.mjs', 'src/full-cover-device.mjs', 'src/full-cover-store.mjs', 'src/full-cover-ui.mjs']
   workflow_dispatch:
 permissions:
   contents: read
