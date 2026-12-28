@@ -1,0 +1,170 @@
+{
+  "version": "full-cover-experimental",
+  "network": "testnet",
+  "hardware": "software-simulated tags",
+  "demo": true,
+  "contract": "CDZI3MCHH5MKCHNNFGFUNAPNMUQVBXIUECFH5GJN4JL2SUUU32CUIN4G",
+  "receipts": [
+    {
+      "label": "upload full-cover WASM",
+      "hash": "e5d306cb5432e930040ad9875d0e21056ea7417c3ca818b18e7c3e3865ab3f85"
+    },
+    {
+      "label": "deploy full-cover testnet",
+      "hash": "da1723225d4ec1fbfa213fd05041f6d1725962517ba2f414699456e43b7f1517"
+    },
+    {
+      "label": "create circle",
+      "hash": "f94b8c5192e1bc8e37ffae51783081ee8131ff6303cbda01eea8e5ceeffbdc1d"
+    },
+    {
+      "label": "joint admission 0",
+      "hash": "fb60e7d035ba0b5de5cfc5aff30b7396f3285857a81044a3590d2fff0ad007c2"
+    },
+    {
+      "label": "owner registers 0",
+      "hash": "a3c88b9f5c75c0007d95c318d018a54bc25d0f773d58773ce3275d95d62e7ed6"
+    },
+    {
+      "label": "bond 0",
+      "hash": "a79415595fc2a41b86b38cc86f921439c7a3f39ba281e2b30e621c8eb790ab2c"
+    },
+    {
+      "label": "joint admission 1",
+      "hash": "b17b394db78937ca1158382b432b7fd3a6626a9f49de259b652375b5e0cb2840"
+    },
+    {
+      "label": "owner registers 1",
+      "hash": "90b8d806d93d01f7931bb0cd0a73705b30e83a153641e0377b00c3d15cbf1d2c"
+    },
+    {
+      "label": "bond 1",
+      "hash": "610b9fdd9dc663a84d7a3e5d1c5a85396930379d9a569738ed3478462f739968"
+    },
+    {
+      "label": "joint admission 2",
+      "hash": "1b51049254fc57f439375e1923dc44e7513801997a578ad0a11d6a6055f6510f"
+    },
+    {
+      "label": "owner registers 2",
+      "hash": "8c7ff4e2f32cef3ef808d57eafb68e3365f5bf4f015ed7691bdc00b67eaf1463"
+    },
+    {
+      "label": "bond 2",
+      "hash": "35a46c8ed54fb68c1536553d7fbaa52fe60836ec6796b92f382f1f682e5b967a"
+    },
+    {
+      "label": "joint admission 3",
+      "hash": "a6e60cf773366a6d0b59dc69bd052c2c99b9e69fa552819fdb105b7962d5ca99"
+    },
+    {
+      "label": "owner registers 3",
+      "hash": "63620b0a3b7bcaf5c99be88ef7a36287e0251ea8ff9603ced681e8e7bbeec686"
+    },
+    {
+      "label": "bond 3",
+      "hash": "190b24d9a20e4bc62d2774fd04b26d4a3624073a210d16aa99a5494a4135669d"
+    },
+    {
+      "label": "load 0",
+      "hash": "20a47bcab29a687b6062b6b5351ba7342a84b04dc53db9a10ca9955849ab5e12"
+    },
+    {
+      "label": "honest three-hop courier redemption",
+      "hash": "12728b13ef10f0b1f6e7a40e8cb108f95998463d66e6029299d69fe509cc808e"
+    },
+    {
+      "label": "waiver 0",
+      "hash": "929b05b889485f19a99e26908876969573330a737ae132913c59328e0916f9f3"
+    },
+    {
+      "label": "waiver 1",
+      "hash": "0793c7502a5bff452244f4b4aa388780a675a0601531460a3dba14066674b884"
+    },
+    {
+      "label": "waiver 2",
+      "hash": "34905c2634782223862256d912df96758139ae0b4cbe081b345e74c6654ee781"
+    },
+    {
+      "label": "waiver 3",
+      "hash": "23022c4ff3ac76a91f309b0c4c93af562c354cf801d92100fcb48443eb1f6f36"
+    },
+    {
+      "label": "release reserves and settle compensation",
+      "hash": "7f898a435e54e41398227120e75a1f80a7b3e19b3471dd47bf58d551aea33456"
+    },
+    {
+      "label": "load 1",
+      "hash": "fe5a3607a568ae75373d302195242c25ca687e3d9c11462c9d9a3741c830bd4e"
+    },
+    {
+      "label": "cheater claims principal first",
+      "hash": "6d8d0a15100932091ddfdbb9b5fe48bdbd9dbba0e5edd9801951233b6ac36d90"
+    },
+    {
+      "label": "victim 1 lodges claim",
+      "hash": "a1f2652a400cd46fc2c6196e404c6b0a4a70a721ce12399f0e16e96808270c06"
+    },
+    {
+      "label": "victim 2 lodges claim",
+      "hash": "7d21a98cd6333e09b0448f28ca20821bae867b3964cda7a84fc9099b0a43b468"
+    },
+    {
+      "label": "victim 3 lodges claim",
+      "hash": "4678e13a21d30b0c56456c32acd311e766c82132c3cc3a74958b665187e92345"
+    },
+    {
+      "label": "waiver 0",
+      "hash": "c543038b0c886b7599885630d8ef3efb87d82a8150ecc5f17732211d2adc898d"
+    },
+    {
+      "label": "waiver 1",
+      "hash": "d274b665a0c1336f6386e08bf9dceafaa2a1162d909424bc88d2ce1a87b2ea52"
+    },
+    {
+      "label": "waiver 2",
+      "hash": "a7e03585af2406586cde3471e0eeac006e68940ef1b738a721202bf3aa52ecb5"
+    },
+    {
+      "label": "waiver 3",
+      "hash": "51a217b5001b5f26e7f5cf85da2cb0ad0c19fc2abd159d235013c9f9c4256fef"
+    },
+    {
+      "label": "release reserves and settle compensation",
+      "hash": "8cfd27965db8e7e39d34a581f4c8ce0e9beda91dd9f8d9389e4110d66781aa7c"
+    }
+  ],
+  "checks": [
+    {
+      "label": "reject claim replay",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject early close",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    },
+    {
+      "label": "reject early close",
+      "rejectedAt": "simulation",
+      "error": "HostError: Error(WasmVm, InvalidAction)"
+    }
+  ],
+  "scope": "83dc93a2f5046945e06eb2b916cba87866930e2125cad96fab7d85e27c275100",
+  "balanceDeltas": [
+    "100000",
+    "100000",
+    "100000",
+    "100000"
+  ],
+  "summary": {
+    "noteValueStroops": "100000",
+    "victims": 3,
+    "eachCompensationStroops": "100000",
+    "culpritBondAfter": "0",
+    "honestBondsRestored": true,
+    "proof": "validated contract state and successful close; no hardware claim",
+    "clock": "600s spend; 1800s dispute; unanimous waiver"
+  }
+}
