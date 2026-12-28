@@ -1,0 +1,28 @@
+name: CARRY polish (build only)
+on:
+  push:
+    branches: [polish]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable && rustup target add wasm32v1-none
+      - name: Reuse the identical pinned dependency lock
+        run: cp market-contract/Cargo.lock full-cover-contract/Cargo.lock
+      - run: cargo test --locked --manifest-path market-contract/Cargo.toml
+      - run: cargo test --locked --manifest-path full-cover-contract/Cargo.toml -- --nocapture
+      - run: cargo build --locked --release --target wasm32v1-none --manifest-path full-cover-contract/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-full-cover-wasm
+          path: full-cover-contract/target/wasm32v1-none/release/carry_market_demo.wasm
+          if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm test && npm run build
