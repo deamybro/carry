@@ -1,16 +1,26 @@
 # CARRY — cash that can move without internet
 
+> **Hackathon judges: this `polish` branch is the v0.8 submission candidate.** Use the local quickstart and the two clearly labelled testnet modes below. The historical hosted v0.2 demo, legacy simulated wallet and earlier v0.5 contract are different experiments. Testnet only.
+
 ## v0.8 — Independent offline wallets (current polish branch)
 
 **Verified on Stellar testnet:** [30 JS tests, offline browser regression, and four independent live wallets](https://github.com/deamybro/carry/actions/runs/52412074903). Four isolated Chromium profiles independently funded and registered software P-256 keys, read the sealed circle and backed note from RPC, disconnected, transferred A → B → C → D, reloaded, rejected a duplicate, and recovered the original signed packet. A alone reconnected and submitted D's payout proof. The claim went to D; all four later waived, closed the note and released every reservation. **21 confirmed transactions**, separate from the 66 earlier v0.7 live fraud/honest transactions. [Claim transaction](https://stellar.expert/explorer/testnet/tx/92e3d3e458d0120d8b4b22cae92f6acc474d6489c7713634daf06b376321095e) · [Closure transaction](https://stellar.expert/explorer/testnet/tx/acfb0f38c34714c27d1fda06544f0315ecde58bcc7c8f966264e9b057dc99c1a) · [Live evidence + screenshots](https://github.com/deamybro/carry/actions/runs/52412074903/artifacts/18097688711).
 
-**How to run (current version):** clone this public repository, switch to polish, use Node 24, then run:
+**How to run (current version):** use Node 24 and run:
 
 ```sh
+git clone --branch polish https://github.com/deamybro/carry.git
+cd carry
 npm ci && npm run build && npm run preview -- --port 4174
 ```
 
-Open four independent browser profiles, or install the separate **CARRY Devices** debug APK on Android. [Corrected APK and web build](https://github.com/deamybro/carry/actions/runs/52412113576). Static web hosting requires HTTPS for service worker and camera access; the public v0.2 demo below is NOT this version. No deployment of this new web build is claimed.
+Open http://localhost:4174/ in four independent browser profiles, or install the separate **CARRY Devices** debug APK on Android. [Corrected APK and web build](https://github.com/deamybro/carry/actions/runs/52412113576). Static web hosting requires HTTPS for service worker and camera access; the public v0.2 demo below is NOT this version. No deployment of this new web build is claimed.
+
+- **Offline market · independent devices** is the current live testnet wallet experiment.
+- **Cheat us · live Stellar testnet demo** is the adversarial security lab (four simulated devices); it also offers recorded evidence if new testnet transactions cannot run.
+- The generic Wallet / Send / Receive and 3-phone demo use legacy simulated value; they are not the current v0.8 contract.
+
+Permanent evidence: [v0.8 independent wallets](full-cover-devices-evidence.json), [v0.7 fraud and honest scenarios](full-cover-browser-evidence.json). Deployed full-cover contract: `CDZI3MCHH5MKCHNNFGFUNAPNMUQVBXIUECFH5GJN4JL2SUUU32CUIN4G`.
 
 1. Select **Offline market · independent devices**. A creates a circle online. Others process its invitation, return join requests, receive organizer approvals, then process the exact approvals to register their own software keys.
 2. Each deposits 0.03 test XLM (disposable accounts use Friendbot). A loads 0.01 test XLM. Everyone refreshes their independently fetched Stellar snapshot while online. Four members reserve 0.03 each for one 0.01 note.
@@ -36,21 +46,21 @@ The new **Stellar testnet** tab creates disposable testnet wallets, deploys the 
 
 The organizer certifies tags and signs backing receipts after reading confirmed contract state; offline recipients trust this organizer, not a Stellar light-client proof. Software keys can fork, collateral compensation is bounded, and v0.5 physical Android testing and independent hardware attestation are still required. Eight devices, five hops, three certified receiving tags per member, 24-hour spend window and seven-day dispute window. Testnet only.
 
-## Try it
+## Historical v0.2/v0.5 demos and artifacts (not v0.8)
 
-- [Live web demo](https://carry-offline-money-v02.mebostellamaris.chatgpt.site) (open while online once, then disconnect).
+- [Historical v0.2 web demo — simulated value](https://carry-offline-money-v02.mebostellamaris.chatgpt.site) (open while online once, then disconnect).
 - [Verified GitHub Actions build #5](https://github.com/deamybro/carry/actions/runs/52164793836): web, debug APK, WASM and testnet receipt JSON artifacts.
 - Android: download the debug APK artifact and extract the APK. A different debug signing certificate prevents upgrading an older installation in place. Preserve old demo data before uninstalling. Android hardware enforcement is not independently verified.
 
-## How to run
+## Legacy demo quickstart
 
-Node 22+; tested with Node 24. Clone this repository, then:
+Use the v0.8 quickstart above for the current submission. The following commands also expose the older experiments:
 
 ```sh
 npm ci && npm run build && npx vite preview --host 0.0.0.0 --port 4174
 ```
 
-Run `npm test` (30 tests in the current polish CI). `node tests/browser.mjs` runs the offline Chromium regression (requires Chromium). On a phone, use the hosted HTTPS demo for service worker/camera support.
+Run `npm test` (30 tests in the current polish CI). For v0.8, the CI workflow runs `node tests/full-cover-devices-browser.mjs` against the Vite preview server. The legacy hosted demo is not the current testnet build.
 
 ### Offline demo
 
@@ -106,7 +116,7 @@ Output: `android-shell/out/CARRY-debug.apk`. The lightweight WebView shell is th
 
 - The browser uses reusable software keys. Offline double spending cannot be prevented universally; the attack lab detects a fork when evidence meets. The market contract bounds compensation through pledged collateral; it is not a universal insurance guarantee. No Bluetooth gossip yet.
 - Real independent hardware attestation, device revocation, trusted certificate issuance and physical testing of the new APK remain incomplete. A software-key test must not be advertised as hardware-secured.
-- UI is currently a local demo and **not connected to testnet balances or the new market's settlement**. The new contract's workflow is reproducible separately.
+- The legacy simulated wallet is **not connected to testnet settlement**. The v0.8 independent-device tab and separate v0.7 adversarial lab do use the full-cover testnet contract. They must not be confused with the legacy local demo.
 - Interrupted signed packets may require recovery; never silently reissue principal. No production key-loss guarantee. Production TTL restoration and settlement operations still need review.
 - Unaudited research prototype; do not deposit valuable assets.
 
